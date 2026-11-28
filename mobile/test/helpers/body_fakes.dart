@@ -87,6 +87,22 @@ class FakeFoodRepository implements FoodRepository {
     return _day(date);
   }
 
+  /// Every batch logged, as sent.
+  final batches = <List<FoodChoice>>[];
+
+  @override
+  Future<FoodDayLog> logMany(
+    DateTime date,
+    Meal meal,
+    List<FoodChoice> items,
+  ) async {
+    batches.add(items);
+    for (final c in items) {
+      await log(date, c);
+    }
+    return _day(date);
+  }
+
   @override
   Future<FoodDayLog> update(int id, FoodChoice c) async {
     final i = entries.indexWhere((e) => e.id == id);

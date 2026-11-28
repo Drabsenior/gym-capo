@@ -8,6 +8,7 @@ class ApiException extends Equatable implements Exception {
     this.message, {
     this.statusCode,
     this.fieldErrors = const {},
+    this.reason,
   });
 
   /// Human-readable, safe to show as-is.
@@ -18,6 +19,10 @@ class ApiException extends Equatable implements Exception {
 
   /// Laravel's 422 validation errors: field name → first message.
   final Map<String, String> fieldErrors;
+
+  /// A machine-readable cause some endpoints add (the camera: "busy",
+  /// "blocked", "daily_limit", "failed").
+  final String? reason;
 
   bool get isUnauthorized => statusCode == 401;
   bool get isNetwork => statusCode == null;
@@ -50,15 +55,24 @@ class ApiException extends Equatable implements Exception {
       );
     }
 
-    return ApiException(switch (code) {
-      401 => 'Your session has ended. Please sign in again.',
-      429 => 'Too many attempts. Wait a minute and try again.',
-      _ => serverMessage ?? 'Something went wrong ($code). Please try again.',
-    }, statusCode: code);
+    // An endpoint that names a reason also wrote its message for people.
+    final reason = body is Map<String, dynamic>
+        ? body['reason'] as String?
+        : null;
+    return ApiException(
+      switch (code) {
+        _ when reason != null && serverMessage != null => serverMessage,
+        401 => 'Your session has ended. Please sign in again.',
+        429 => 'Too many attempts. Wait a minute and try again.',
+        _ => serverMessage ?? 'Something went wrong ($code). Please try again.',
+      },
+      statusCode: code,
+      reason: reason,
+    );
   }
 
   @override
-  List<Object?> get props => [message, statusCode, fieldErrors];
+  List<Object?> get props => [message, statusCode, fieldErrors, reason];
 
   @override
   String toString() => 'ApiException($statusCode): $message';

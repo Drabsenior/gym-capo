@@ -20,6 +20,7 @@ import 'features/progress/data/milestone_feed.dart';
 import 'features/progress/data/phone_health.dart';
 import 'features/progress/data/progress_repository.dart';
 import 'features/progress/ui/celebration_host.dart';
+import 'features/scan/data/scan_repository.dart';
 import 'features/workout/data/workout_repository.dart';
 import 'features/workout/logic/active_workout_cubit.dart';
 import 'features/workout/logic/rest_timer_cubit.dart';
@@ -36,6 +37,7 @@ class GymCapoApp extends StatefulWidget {
     required this.coachRepository,
     required this.foodRepository,
     required this.bodyRepository,
+    required this.scanRepository,
     required this.milestoneFeed,
     required this.notifier,
     this.phoneHealth = const NoPhoneHealth(),
@@ -53,6 +55,7 @@ class GymCapoApp extends StatefulWidget {
   final CoachRepository coachRepository;
   final FoodRepository foodRepository;
   final BodyRepository bodyRepository;
+  final ScanRepository scanRepository;
 
   /// Camera and photo library; the real one unless a test hands in a fake.
   final PhotoSource? photoSource;
@@ -122,6 +125,7 @@ class _GymCapoAppState extends State<GymCapoApp> {
         RepositoryProvider.value(value: widget.coachRepository),
         RepositoryProvider.value(value: widget.foodRepository),
         RepositoryProvider.value(value: widget.bodyRepository),
+        RepositoryProvider.value(value: widget.scanRepository),
         RepositoryProvider<PhotoSource>.value(
           value: widget.photoSource ?? DevicePhotoSource(),
         ),

@@ -2,13 +2,17 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/routing/app_router.dart';
 import '../../../core/state/loadable.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/food.dart';
 import '../data/food_repository.dart';
 import '../logic/food_day_cubit.dart';
+import '../../scan/ui/meal_scan_page.dart';
+import '../../scan/ui/scan_widgets.dart';
 import 'food_sheets.dart';
 
 class FoodLogPage extends StatelessWidget {
@@ -23,8 +27,25 @@ class FoodLogPage extends StatelessWidget {
         catalog: context.read<FoodRepository>().catalog(),
         meal: cubit.isToday ? Meal.forHour(DateTime.now().hour) : Meal.lunch,
         onSave: cubit.add,
+        onScan: (meal) => _scan(context, meal),
       ),
     );
+  }
+
+  /// Photo of the plate → check what was found → logged, then reload.
+  Future<void> _scan(BuildContext context, Meal meal) async {
+    final cubit = context.read<FoodDayCubit>();
+    final path = await pickScanPhoto(
+      context,
+      title: 'Snap your plate 📷',
+      subtitle: 'From above, the whole plate in the frame.',
+    );
+    if (path == null || !context.mounted) return;
+    final logged = await context.push<bool>(
+      Routes.scanMeal,
+      extra: MealScanArgs(photoPath: path, date: cubit.date, meal: meal),
+    );
+    if (logged ?? false) await cubit.load();
   }
 
   Future<void> _edit(BuildContext context, FoodEntry entry) {

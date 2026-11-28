@@ -38,6 +38,24 @@ class FoodRepository {
     ),
   );
 
+  /// Several foods into one meal at once (a checked meal scan).
+  Future<FoodDayLog> logMany(
+    DateTime date,
+    Meal meal,
+    List<FoodChoice> items,
+  ) => guardApi(
+    () async => _day(
+      await _dio.post(
+        '/food-log/batch',
+        data: {
+          'date': isoDate(date),
+          'meal': meal.apiValue,
+          'items': [for (final i in items) i.toJson()..remove('meal')],
+        },
+      ),
+    ),
+  );
+
   Future<FoodDayLog> update(int id, FoodChoice choice) => guardApi(
     () async => _day(
       await _dio.patch(

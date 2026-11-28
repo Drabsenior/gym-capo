@@ -73,6 +73,15 @@ void main() {
 
     await tester.tap(find.byKey(const Key('add_food')));
     await tester.pumpAndSettle();
+    // At the end of the food grid, below the "snap your plate" card.
+    await tester.scrollUntilVisible(
+      find.text('Not in the list? Add your own'),
+      200,
+      scrollable: find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.byType(Scrollable),
+      ),
+    );
     await scrollAndTap(tester, find.text('Not in the list? Add your own'));
     await tester.enterText(
       find.byKey(const Key('custom_food_name')),
@@ -130,7 +139,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('add_photo')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('🚶 Side').last); // the sheet's, not the filter's
+    await tester.tap(
+      find.text('🚶 Side').last,
+    ); // the sheet's, not the filter's
     await tester.tap(find.text('Camera'));
     await tester.pumpAndSettle();
     await scrollAndTap(tester, find.text('Take photo'));

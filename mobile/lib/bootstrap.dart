@@ -9,6 +9,7 @@ import 'core/notifications/notifier.dart';
 import 'core/storage/session_store.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/body/data/body_repository.dart';
+import 'features/scan/data/scan_repository.dart';
 import 'features/coach/data/coach_repository.dart';
 import 'features/food/data/food_repository.dart';
 import 'features/exercises/data/exercise_repository.dart';
@@ -59,6 +60,7 @@ Future<GymCapoApp> buildApp({
     coachRepository: CoachRepository(dio),
     foodRepository: FoodRepository(dio),
     bodyRepository: BodyRepository(dio),
+    scanRepository: ScanRepository(dio),
     phoneHealth: phoneHealth ?? DevicePhoneHealth(),
     milestoneFeed: milestones,
     photoSource: photoSource,

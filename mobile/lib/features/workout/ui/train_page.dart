@@ -6,6 +6,7 @@ import '../../../core/format/format.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../exercises/data/exercise.dart';
+import '../../scan/ui/scan_widgets.dart';
 import '../data/workout.dart';
 import '../logic/active_workout_cubit.dart';
 import '../logic/rest_timer_cubit.dart';
@@ -64,6 +65,17 @@ class _StartView extends StatefulWidget {
 class _StartViewState extends State<_StartView> {
   bool _starting = false;
 
+  Future<void> _scanMachine(BuildContext context) async {
+    final path = await pickScanPhoto(
+      context,
+      title: "What's this machine? 📷",
+      subtitle: "Snap it and we'll tell you what it is and how to use it.",
+    );
+    if (path != null && context.mounted) {
+      context.push(Routes.scanEquipment, extra: path);
+    }
+  }
+
   Future<void> _start() async {
     setState(() => _starting = true);
     await context.read<ActiveWorkoutCubit>().start();
@@ -115,6 +127,13 @@ class _StartViewState extends State<_StartView> {
             onPressed: () => context.push(Routes.library),
             icon: const Icon(Icons.menu_book_rounded),
             label: const Text('Browse exercises'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            key: const Key('scan_machine'),
+            onPressed: () => _scanMachine(context),
+            icon: const Icon(Icons.photo_camera_rounded),
+            label: const Text("What's this machine?"),
           ),
         ],
       ),

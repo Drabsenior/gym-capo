@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/ruler_picker.dart';
 import '../../../core/widgets/sheet_frame.dart';
 import '../data/food.dart';
@@ -56,11 +57,15 @@ class AddFoodSheet extends StatefulWidget {
     required this.catalog,
     required this.meal,
     required this.onSave,
+    this.onScan,
   });
 
   final Future<Catalog> catalog;
   final Meal meal;
   final Future<String?> Function(FoodChoice choice) onSave;
+
+  /// Closes the sheet and scans a plate for this meal instead.
+  final ValueChanged<Meal>? onScan;
 
   @override
   State<AddFoodSheet> createState() => _AddFoodSheetState();
@@ -125,6 +130,16 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
                 value: _meal,
                 onChanged: (m) => setState(() => _meal = m),
               ),
+              if (widget.onScan != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: _SnapCard(
+                    onTap: () {
+                      Navigator.pop(context);
+                      widget.onScan!(_meal);
+                    },
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                 child: TextField(
@@ -217,6 +232,58 @@ class _AddFoodSheetState extends State<AddFoodSheet> {
       ),
     ),
   );
+}
+
+/// The camera shortcut at the top of "add food".
+class _SnapCard extends StatelessWidget {
+  const _SnapCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Material(
+      borderRadius: BorderRadius.circular(20),
+      clipBehavior: Clip.antiAlias,
+      child: Ink(
+        decoration: const BoxDecoration(gradient: Brand.heroGradient),
+        child: InkWell(
+          key: const Key('snap_plate'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                const Text('📷', style: TextStyle(fontSize: 28)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Snap your plate',
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                      Text(
+                        "We'll list what's on it. You check before it's logged.",
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded, color: Colors.white),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _FoodCard extends StatelessWidget {

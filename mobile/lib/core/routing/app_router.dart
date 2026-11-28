@@ -45,6 +45,11 @@ import '../../features/progress/data/phone_health.dart';
 import '../../features/progress/data/progress_repository.dart';
 import '../../features/progress/logic/progress_cubits.dart';
 import '../../features/progress/ui/progress_page.dart';
+import '../../features/scan/data/scan_repository.dart';
+import '../../features/scan/logic/equipment_scan_cubit.dart';
+import '../../features/scan/logic/meal_scan_cubit.dart';
+import '../../features/scan/ui/equipment_scan_page.dart';
+import '../../features/scan/ui/meal_scan_page.dart';
 import 'stream_listenable.dart';
 
 abstract final class Routes {
@@ -68,6 +73,8 @@ abstract final class Routes {
   static const bodyPhotos = '/body-photos';
   static const comparePhotos = '/body-photos/compare';
   static const lifestyle = '/lifestyle';
+  static const scanEquipment = '/scan/equipment';
+  static const scanMeal = '/scan/meal';
 }
 
 /// Where the user should be, given who they are and where they're going.
@@ -278,6 +285,34 @@ GoRouter createRouter(AuthCubit auth) {
               LifestyleCubit(context.read<BodyRepository>())..load(),
           child: const LifestylePage(),
         ),
+      ),
+      // The camera. The photo's path (and, for a meal, where the food
+      // goes) travels as "extra"; each visit scans once, straight away.
+      GoRoute(
+        path: Routes.scanEquipment,
+        builder: (context, state) => BlocProvider(
+          create: (context) => EquipmentScanCubit(
+            context.read<ScanRepository>(),
+            state.extra! as String,
+          )..scan(),
+          child: const EquipmentScanPage(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.scanMeal,
+        builder: (context, state) {
+          final args = state.extra! as MealScanArgs;
+          return BlocProvider(
+            create: (context) => MealScanCubit(
+              context.read<ScanRepository>(),
+              context.read<FoodRepository>(),
+              photoPath: args.photoPath,
+              date: args.date,
+              meal: args.meal,
+            )..scan(),
+            child: const MealScanPage(),
+          );
+        },
       ),
       // The exercise library, opened from the Train tab.
       GoRoute(

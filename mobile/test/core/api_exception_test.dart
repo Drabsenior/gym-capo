@@ -66,4 +66,25 @@ void main() {
       isTrue,
     );
   });
+
+  test('an error that names a reason keeps its own message', () {
+    final busy = ApiException.fromDio(
+      _withResponse(429, {
+        'message': 'The AI is catching its breath.',
+        'reason': 'busy',
+      }),
+    );
+    expect(busy.message, 'The AI is catching its breath.');
+    expect(busy.reason, 'busy');
+
+    // Laravel's plain throttle message is replaced by a friendlier one.
+    final throttled = ApiException.fromDio(
+      _withResponse(429, {'message': 'Too Many Attempts.'}),
+    );
+    expect(
+      throttled.message,
+      'Too many attempts. Wait a minute and try again.',
+    );
+    expect(throttled.reason, isNull);
+  });
 }
