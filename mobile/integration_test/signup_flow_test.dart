@@ -11,35 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_capo/core/widgets/ruler_picker.dart';
-import 'package:gym_capo/main.dart' as app;
+import 'package:gym_capo/bootstrap.dart';
 import 'package:integration_test/integration_test.dart';
 
-Future<void> snap(WidgetTester tester, String name) async {
-  await tester.pumpAndSettle();
-  // ignore: avoid_print
-  print('SNAP:$name');
-  await Future<void>.delayed(const Duration(milliseconds: 1500));
-}
-
-Future<void> typeOnPad(WidgetTester tester, String digits) async {
-  for (final d in digits.split('')) {
-    await tester.tap(find.byKey(Key('pad_$d')));
-    await tester.pump(const Duration(milliseconds: 60));
-  }
-  await tester.pumpAndSettle();
-}
-
-Future<void> tapText(WidgetTester tester, String text) async {
-  await tester.tap(find.text(text));
-  await tester.pumpAndSettle(const Duration(milliseconds: 100));
-}
-
-/// Choice cards move on by themselves after a short pause.
-Future<void> tapCard(WidgetTester tester, String text) async {
-  await tester.tap(find.text(text));
-  await tester.pump(const Duration(milliseconds: 350));
-  await tester.pumpAndSettle();
-}
+import 'helpers.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +26,7 @@ void main() {
     // Start signed out: a previous run leaves its session in the Keychain.
     await const FlutterSecureStorage().deleteAll();
 
-    app.main();
+    runApp(await buildApp(notifier: NoPromptRestNotifier()));
     await snap(tester, '01-welcome');
 
     await tapText(tester, "Let's get started");

@@ -1,36 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_capo/app.dart';
 import 'package:gym_capo/core/network/api_exception.dart';
-import 'package:gym_capo/features/health_check/data/health_status.dart';
 import 'package:gym_capo/features/home/ui/home_page.dart';
 import 'package:gym_capo/features/profile/data/profile.dart';
 
+import 'helpers/app_harness.dart';
 import 'helpers/fakes.dart';
 
-/// The whole app (real router, real cubits) with fake repositories.
 Future<void> _pumpApp(
   WidgetTester tester, {
   required FakeAuthRepository auth,
   FakeProfileRepository? profile,
-}) async {
-  // A phone-shaped test screen.
-  tester.view.physicalSize = const Size(1179, 2556);
-  tester.view.devicePixelRatio = 3;
-  addTearDown(tester.view.reset);
-
-  await tester.pumpWidget(
-    GymCapoApp(
-      authRepository: auth,
-      profileRepository: profile ?? FakeProfileRepository(),
-      healthRepository: FakeHealthRepository(
-        () async =>
-            const HealthStatus(status: 'ok', app: 'Gym Capo', checks: {}),
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+}) => pumpGymCapo(tester, auth: auth, profile: profile);
 
 /// "Edit profile" sits below the fold on a phone-sized screen: scroll until
 /// it is built, bring it fully on screen, then tap.

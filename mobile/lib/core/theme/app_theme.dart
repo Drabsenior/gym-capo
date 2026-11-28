@@ -132,6 +132,47 @@ ThemeData buildTheme(Brightness brightness) {
         borderSide: BorderSide(color: scheme.primary, width: 2),
       ),
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: raised,
+      indicatorColor: Brand.lime,
+      surfaceTintColor: Colors.transparent,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          color: states.contains(WidgetState.selected)
+              ? Brand.ink
+              : scheme.onSurface.withValues(alpha: 0.7),
+        ),
+      ),
+      labelTextStyle: WidgetStateProperty.all(
+        const TextStyle(
+          fontFamily: 'Urbanist',
+          fontWeight: FontWeight.w700,
+          fontSize: 12,
+        ),
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: scheme.surface,
+      surfaceTintColor: Colors.transparent,
+      showDragHandle: true,
+    ),
+    chipTheme: ChipThemeData(
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
+      backgroundColor: scheme.surfaceContainerHigh,
+      selectedColor: Brand.lime,
+      labelStyle: TextStyle(
+        fontFamily: 'Urbanist',
+        fontWeight: FontWeight.w700,
+        color: scheme.onSurface,
+      ),
+      secondaryLabelStyle: const TextStyle(
+        fontFamily: 'Urbanist',
+        fontWeight: FontWeight.w800,
+        color: Brand.ink,
+      ),
+      checkmarkColor: Brand.ink,
+    ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: Brand.ink,

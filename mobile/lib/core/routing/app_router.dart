@@ -12,7 +12,17 @@ import '../../features/auth/ui/welcome_page.dart';
 import '../../features/health_check/data/health_repository.dart';
 import '../../features/health_check/logic/health_cubit.dart';
 import '../../features/health_check/ui/health_page.dart';
+import '../../features/exercises/data/exercise_repository.dart';
+import '../../features/exercises/logic/exercise_library_cubit.dart';
+import '../../features/exercises/ui/exercise_detail_page.dart';
+import '../../features/exercises/ui/exercise_library_page.dart';
+import '../../features/history/logic/history_cubit.dart';
+import '../../features/history/ui/history_page.dart';
+import '../../features/history/ui/workout_detail_page.dart';
 import '../../features/home/ui/home_page.dart';
+import '../../features/shell/app_shell.dart';
+import '../../features/workout/data/workout_repository.dart';
+import '../../features/workout/ui/train_page.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/logic/profile_form_cubit.dart';
 import '../../features/profile/ui/profile_wizard_page.dart';
@@ -27,6 +37,10 @@ abstract final class Routes {
   static const home = '/home';
   static const editProfile = '/profile/edit';
   static const status = '/status';
+  static const train = '/train';
+  static const history = '/history';
+  static const library = '/library';
+  static const pickExercise = '/pick-exercise';
 }
 
 /// Where the user should be, given who they are and where they're going.
@@ -103,7 +117,80 @@ GoRouter createRouter(AuthCubit auth) {
           child: const ProfileWizardPage(),
         ),
       ),
-      GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
+      // The four tabs. Each branch keeps its own back stack, so leaving the
+      // Library mid-scroll and coming back finds it where you left it.
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (context, state) => const HomePage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.train,
+                builder: (context, state) => const TrainPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.history,
+                builder: (context, state) => BlocProvider(
+                  create: (context) =>
+                      HistoryCubit(context.read<WorkoutRepository>())
+                        ..refresh(),
+                  child: const HistoryPage(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => WorkoutDetailPage(
+                      workoutId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.library,
+                builder: (context, state) => BlocProvider(
+                  create: (context) =>
+                      ExerciseLibraryCubit(context.read<ExerciseRepository>())
+                        ..init(),
+                  child: const ExerciseLibraryPage(),
+                ),
+                routes: [
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) => ExerciseDetailPage(
+                      exerciseId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+      // Full screen above the tabs; returns the chosen Exercise via pop().
+      GoRoute(
+        path: Routes.pickExercise,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              ExerciseLibraryCubit(context.read<ExerciseRepository>())..init(),
+          child: const ExerciseLibraryPage(picker: true),
+        ),
+      ),
       GoRoute(
         path: Routes.editProfile,
         builder: (context, state) {

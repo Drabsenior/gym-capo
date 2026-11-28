@@ -7,6 +7,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/day_picker.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../auth/logic/auth_state.dart';
+import '../../workout/logic/active_workout_cubit.dart';
+import '../../workout/ui/widgets/elapsed_label.dart';
 import '../../profile/data/profile.dart';
 
 const _coachQuips = [
@@ -81,6 +83,10 @@ class HomePage extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 20),
+                _TrainCard(
+                  isTrainingDay: profile.trainingDays.contains(now.weekday),
+                ),
+                const SizedBox(height: 16),
                 _MissionCard(profile: profile),
                 const SizedBox(height: 16),
                 _WeekCard(days: profile.trainingDays, today: now.weekday),
@@ -129,6 +135,66 @@ class HomePage extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// "Start a workout", or "jump back in" when one is already running.
+class _TrainCard extends StatelessWidget {
+  const _TrainCard({required this.isTrainingDay});
+
+  final bool isTrainingDay;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
+      builder: (context, state) {
+        final running = state is WorkoutRunning ? state.workout : null;
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Brand.lime,
+            borderRadius: BorderRadius.circular(28),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                running != null
+                    ? '🔥 Workout in progress'
+                    : isTrainingDay
+                    ? "Today's a gym day 💪"
+                    : 'Rest day… or is it? 😏',
+                style: text.titleLarge?.copyWith(color: Brand.ink),
+              ),
+              if (running != null)
+                ElapsedLabel(
+                  since: running.startedAt,
+                  style: text.headlineMedium?.copyWith(color: Brand.ink),
+                )
+              else
+                Text(
+                  isTrainingDay
+                      ? 'The weights miss you. Go say hi.'
+                      : 'Rest is training too. But a walk never hurt anyone.',
+                  style: text.bodyLarge?.copyWith(color: Brand.ink),
+                ),
+              const SizedBox(height: 14),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Brand.ink,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => context.go(Routes.train),
+                child: Text(
+                  running != null ? 'Jump back in' : 'Start a workout',
+                ),
+              ),
+            ],
           ),
         );
       },
