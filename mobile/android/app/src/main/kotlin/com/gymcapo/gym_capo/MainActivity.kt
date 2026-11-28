@@ -1,5 +1,7 @@
 package com.gymcapo.gym_capo
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FlutterFragmentActivity (not FlutterActivity): the health plugin asks for
+// Health Connect permissions with registerForActivityResult, which needs it.
+class MainActivity : FlutterFragmentActivity()

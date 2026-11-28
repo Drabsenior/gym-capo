@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:gym_capo/core/network/api_exception.dart';
 import 'package:gym_capo/core/network/page.dart';
-import 'package:gym_capo/core/notifications/rest_notifier.dart';
+import 'package:gym_capo/core/notifications/notifier.dart';
 import 'package:gym_capo/core/time/clock.dart';
 import 'package:gym_capo/features/exercises/data/exercise.dart';
 import 'package:gym_capo/features/exercises/data/exercise_repository.dart';
@@ -58,8 +58,9 @@ class ManualClock implements Clock {
   }
 }
 
-class FakeRestNotifier implements RestNotifier {
+class FakeNotifier implements Notifier {
   final scheduled = <DateTime>[];
+  final milestones = <String>[];
   int cancels = 0;
   int permissionRequests = 0;
 
@@ -74,6 +75,9 @@ class FakeRestNotifier implements RestNotifier {
 
   @override
   Future<void> cancel() async => cancels++;
+
+  @override
+  Future<void> showMilestone(String title) async => milestones.add(title);
 }
 
 class FakeExerciseRepository implements ExerciseRepository {

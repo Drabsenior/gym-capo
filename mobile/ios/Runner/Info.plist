@@ -6,6 +6,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Gym Capo reads your steps and weight to chart them against your goal.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Gym Capo only reads from Health. It never writes to it.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Gym Capo</string>
 	<key>CFBundleExecutable</key>

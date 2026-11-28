@@ -26,7 +26,7 @@ void main() {
     // Start signed out: a previous run leaves its session in the Keychain.
     await const FlutterSecureStorage().deleteAll();
 
-    runApp(await buildApp(notifier: NoPromptRestNotifier()));
+    runApp(await buildApp(notifier: NoPromptNotifier()));
     await snap(tester, '01-welcome');
 
     await tapText(tester, "Let's get started");

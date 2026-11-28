@@ -10,7 +10,7 @@ void main() {
     tester,
   ) async {
     final workouts = FakeWorkoutRepository();
-    final notifier = FakeRestNotifier();
+    final notifier = FakeNotifier();
     final clock = ManualClock();
     await pumpGymCapo(
       tester,
@@ -75,14 +75,17 @@ void main() {
     // Finish.
     await scrollAndTap(tester, find.text('Finish workout 🏁'));
     expect(find.text('Workout complete!'), findsOneWidget);
-    expect(find.text("That's like lifting 1.3 grand pianos 🎹"), findsOneWidget);
+    expect(
+      find.text("That's like lifting 1.3 grand pianos 🎹"),
+      findsOneWidget,
+    );
     expect(workouts.finished, hasLength(1));
 
     await scrollAndTap(tester, find.text('Done'));
     expect(find.text('Ready to lift?'), findsOneWidget);
   });
 
-  testWidgets('History lists finished workouts', (tester) async {
+  testWidgets('All workouts lists finished ones', (tester) async {
     final workouts = FakeWorkoutRepository();
     await workouts.start(name: 'Leg day');
     final entry = await workouts.addExercise(1, squat.id);
@@ -94,7 +97,9 @@ void main() {
       auth: FakeAuthRepository(savedUser: onboardedUser),
       workouts: workouts,
     );
-    await tester.tap(find.text('History'));
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('All workouts'));
     await tester.pumpAndSettle();
 
     expect(find.text('Leg day'), findsOneWidget);

@@ -5,12 +5,12 @@ import '../../helpers/workout_fakes.dart';
 
 void main() {
   late ManualClock clock;
-  late FakeRestNotifier notifier;
+  late FakeNotifier notifier;
   late RestTimerCubit timer;
 
   setUp(() {
     clock = ManualClock();
-    notifier = FakeRestNotifier();
+    notifier = FakeNotifier();
     timer = RestTimerCubit(clock, notifier);
   });
 

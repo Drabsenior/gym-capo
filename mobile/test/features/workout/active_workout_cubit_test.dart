@@ -7,12 +7,12 @@ import '../../helpers/workout_fakes.dart';
 
 void main() {
   late FakeWorkoutRepository workouts;
-  late FakeRestNotifier notifier;
+  late FakeNotifier notifier;
   late ActiveWorkoutCubit cubit;
 
   setUp(() {
     workouts = FakeWorkoutRepository();
-    notifier = FakeRestNotifier();
+    notifier = FakeNotifier();
     cubit = ActiveWorkoutCubit(workouts, FakeExerciseRepository(), notifier);
   });
 

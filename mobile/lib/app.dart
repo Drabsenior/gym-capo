@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'core/notifications/rest_notifier.dart';
+import 'core/notifications/notifier.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/time/clock.dart';
@@ -12,6 +12,10 @@ import 'features/auth/logic/auth_state.dart';
 import 'features/exercises/data/exercise_repository.dart';
 import 'features/health_check/data/health_repository.dart';
 import 'features/profile/data/profile_repository.dart';
+import 'features/progress/data/milestone_feed.dart';
+import 'features/progress/data/phone_health.dart';
+import 'features/progress/data/progress_repository.dart';
+import 'features/progress/ui/celebration_host.dart';
 import 'features/workout/data/workout_repository.dart';
 import 'features/workout/logic/active_workout_cubit.dart';
 import 'features/workout/logic/rest_timer_cubit.dart';
@@ -24,7 +28,10 @@ class GymCapoApp extends StatefulWidget {
     required this.healthRepository,
     required this.exerciseRepository,
     required this.workoutRepository,
-    required this.restNotifier,
+    required this.progressRepository,
+    required this.milestoneFeed,
+    required this.notifier,
+    this.phoneHealth = const NoPhoneHealth(),
     this.clock = const SystemClock(),
   });
 
@@ -34,7 +41,10 @@ class GymCapoApp extends StatefulWidget {
   final HealthRepository healthRepository;
   final ExerciseRepository exerciseRepository;
   final WorkoutRepository workoutRepository;
-  final RestNotifier restNotifier;
+  final ProgressRepository progressRepository;
+  final MilestoneFeed milestoneFeed;
+  final PhoneHealth phoneHealth;
+  final Notifier notifier;
   final Clock clock;
 
   @override
@@ -48,11 +58,11 @@ class _GymCapoAppState extends State<GymCapoApp> {
   late final ActiveWorkoutCubit _workout = ActiveWorkoutCubit(
     widget.workoutRepository,
     widget.exerciseRepository,
-    widget.restNotifier,
+    widget.notifier,
   );
   late final RestTimerCubit _rest = RestTimerCubit(
     widget.clock,
-    widget.restNotifier,
+    widget.notifier,
   );
   late final GoRouter _router = createRouter(_auth);
 
@@ -88,6 +98,10 @@ class _GymCapoAppState extends State<GymCapoApp> {
         RepositoryProvider.value(value: widget.healthRepository),
         RepositoryProvider.value(value: widget.exerciseRepository),
         RepositoryProvider.value(value: widget.workoutRepository),
+        RepositoryProvider.value(value: widget.progressRepository),
+        RepositoryProvider.value(value: widget.milestoneFeed),
+        RepositoryProvider<PhoneHealth>.value(value: widget.phoneHealth),
+        RepositoryProvider<Notifier>.value(value: widget.notifier),
         RepositoryProvider<Clock>.value(value: widget.clock),
       ],
       child: MultiBlocProvider(
@@ -110,6 +124,13 @@ class _GymCapoAppState extends State<GymCapoApp> {
             theme: buildTheme(Brightness.light),
             darkTheme: buildTheme(Brightness.dark),
             routerConfig: _router,
+            // Above every screen, so a milestone reached anywhere gets its
+            // moment wherever the user is.
+            builder: (context, child) => CelebrationHost(
+              feed: widget.milestoneFeed,
+              notifier: widget.notifier,
+              child: child!,
+            ),
           ),
         ),
       ),

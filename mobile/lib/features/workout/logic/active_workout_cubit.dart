@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/network/api_exception.dart';
-import '../../../core/notifications/rest_notifier.dart';
+import '../../../core/notifications/notifier.dart';
 import '../../exercises/data/exercise.dart';
 import '../../exercises/data/exercise_repository.dart';
 import '../data/workout.dart';
@@ -78,7 +78,7 @@ class ActiveWorkoutCubit extends Cubit<ActiveWorkoutState> {
 
   final WorkoutRepository _workouts;
   final ExerciseRepository _exercises;
-  final RestNotifier _notifier;
+  final Notifier _notifier;
 
   Future<void> load() async {
     emit(const WorkoutLoading());

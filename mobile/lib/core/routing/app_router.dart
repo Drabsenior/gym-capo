@@ -16,6 +16,8 @@ import '../../features/exercises/data/exercise_repository.dart';
 import '../../features/exercises/logic/exercise_library_cubit.dart';
 import '../../features/exercises/ui/exercise_detail_page.dart';
 import '../../features/exercises/ui/exercise_library_page.dart';
+import '../../features/calendar/logic/calendar_cubit.dart';
+import '../../features/calendar/ui/calendar_page.dart';
 import '../../features/history/logic/history_cubit.dart';
 import '../../features/history/ui/history_page.dart';
 import '../../features/history/ui/workout_detail_page.dart';
@@ -26,6 +28,11 @@ import '../../features/workout/ui/train_page.dart';
 import '../../features/profile/data/profile_repository.dart';
 import '../../features/profile/logic/profile_form_cubit.dart';
 import '../../features/profile/ui/profile_wizard_page.dart';
+import '../../features/progress/data/milestone_feed.dart';
+import '../../features/progress/data/phone_health.dart';
+import '../../features/progress/data/progress_repository.dart';
+import '../../features/progress/logic/progress_cubits.dart';
+import '../../features/progress/ui/progress_page.dart';
 import 'stream_listenable.dart';
 
 abstract final class Routes {
@@ -38,7 +45,10 @@ abstract final class Routes {
   static const editProfile = '/profile/edit';
   static const status = '/status';
   static const train = '/train';
-  static const history = '/history';
+  static const progress = '/progress';
+  static const calendar = '/calendar';
+  static const allWorkouts = '/calendar/all';
+  static String workout(int id) => '/calendar/$id';
   static const library = '/library';
   static const pickExercise = '/pick-exercise';
 }
@@ -117,7 +127,7 @@ GoRouter createRouter(AuthCubit auth) {
           child: const ProfileWizardPage(),
         ),
       ),
-      // The four tabs. Each branch keeps its own back stack, so leaving the
+      // The five tabs. Each branch keeps its own back stack, so leaving the
       // Library mid-scroll and coming back finds it where you left it.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -141,14 +151,50 @@ GoRouter createRouter(AuthCubit auth) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: Routes.history,
+                path: Routes.progress,
+                builder: (context, state) {
+                  final repo = context.read<ProgressRepository>();
+                  return MultiBlocProvider(
+                    providers: [
+                      BlocProvider(create: (_) => WeightCubit(repo)..load()),
+                      BlocProvider(create: (_) => StepsCubit(repo)..load()),
+                      BlocProvider(
+                        create: (_) =>
+                            MilestonesCubit(repo, context.read<MilestoneFeed>())
+                              ..load(),
+                      ),
+                      BlocProvider(
+                        create: (_) =>
+                            HealthSyncCubit(context.read<PhoneHealth>(), repo),
+                      ),
+                    ],
+                    child: const ProgressPage(),
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.calendar,
                 builder: (context, state) => BlocProvider(
                   create: (context) =>
-                      HistoryCubit(context.read<WorkoutRepository>())
-                        ..refresh(),
-                  child: const HistoryPage(),
+                      CalendarCubit(context.read<ProgressRepository>())..load(),
+                  child: const CalendarPage(),
                 ),
                 routes: [
+                  // Before ':id', which would otherwise try to read "all"
+                  // as a number.
+                  GoRoute(
+                    path: 'all',
+                    builder: (context, state) => BlocProvider(
+                      create: (context) =>
+                          HistoryCubit(context.read<WorkoutRepository>())
+                            ..refresh(),
+                      child: const HistoryPage(),
+                    ),
+                  ),
                   GoRoute(
                     path: ':id',
                     builder: (context, state) => WorkoutDetailPage(

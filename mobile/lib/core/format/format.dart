@@ -77,3 +77,48 @@ String volumeComparison(double kilos) {
   }
   return 'Every rep counts. Even the tiny ones 🐣';
 }
+
+/// The date part only, as the API wants it: "2026-11-28".
+String isoDate(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
+
+/// "2026-11-28" → a local midnight DateTime.
+DateTime parseDate(String iso) {
+  final p = iso.split('-').map(int.parse).toList();
+  return DateTime(p[0], p[1], p[2]);
+}
+
+/// Midnight at the start of [d]'s day.
+DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+const _monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// "November 2026".
+String monthTitle(DateTime d) => '${_monthNames[d.month - 1]} ${d.year}';
+
+/// "28 Nov".
+String dayMonth(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
+/// −0.45 → "−0.5 kg", 1.2 → "+1.2 kg". A real minus sign, which reads
+/// better than a hyphen.
+String signedKg(double v) {
+  final rounded = (v * 10).round() / 10;
+  if (rounded == 0) return '±0 kg';
+  final sign = rounded > 0 ? '+' : '−';
+  return '$sign${kg(rounded.abs())}';
+}

@@ -15,7 +15,7 @@ void main() {
 
   testWidgets('log a full workout against the real API', (tester) async {
     await const FlutterSecureStorage().deleteAll();
-    runApp(await buildApp(notifier: NoPromptRestNotifier()));
+    runApp(await buildApp(notifier: NoPromptNotifier()));
     await tester.pumpAndSettle();
 
     // Sign in as the demo user.
@@ -79,11 +79,14 @@ void main() {
 
     await tapText(tester, 'Finish workout 🏁');
     await tester.pumpAndSettle(const Duration(seconds: 1));
+    // A heavy enough bench may complete the demo's 60 kg milestone.
+    await dismissCelebrations(tester);
     expect(find.text('Workout complete!'), findsOneWidget);
     await snap(tester, '30-summary');
     await tapText(tester, 'Done');
 
-    await tapText(tester, 'History');
+    await tapText(tester, 'Calendar');
+    await tester.tap(find.byTooltip('All workouts'));
     await tester.pumpAndSettle(const Duration(seconds: 1));
     await snap(tester, '31-history');
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_capo/core/notifications/rest_notifier.dart';
+import 'package:gym_capo/core/notifications/notifier.dart';
 
 /// Prints a marker and pauses so the runner script can screenshot it.
 Future<void> snap(WidgetTester tester, String name) async {
@@ -28,7 +28,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
 
 /// The real notifier, minus the iOS permission dialog, which would sit on
 /// top of every screenshot.
-class NoPromptRestNotifier extends LocalRestNotifier {
+class NoPromptNotifier extends LocalNotifier {
   @override
   Future<void> requestPermission() async {}
 }
@@ -37,5 +37,23 @@ class NoPromptRestNotifier extends LocalRestNotifier {
 Future<void> tapCard(WidgetTester tester, String text) async {
   await tester.tap(find.text(text));
   await tester.pump(const Duration(milliseconds: 350));
+  await tester.pumpAndSettle();
+}
+
+/// Taps away any milestone celebrations on screen (there can be several).
+Future<void> dismissCelebrations(WidgetTester tester) async {
+  while (find.byKey(const Key('milestone_celebration')).evaluate().isNotEmpty) {
+    await tester.tap(find.text('Heck yes 🙌'));
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Scrolls the current page's list until [finder] is on screen.
+Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    250,
+    scrollable: find.byType(Scrollable).first,
+  );
   await tester.pumpAndSettle();
 }

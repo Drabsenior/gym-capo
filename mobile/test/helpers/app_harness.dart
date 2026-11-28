@@ -4,6 +4,7 @@ import 'package:gym_capo/app.dart';
 import 'package:gym_capo/features/health_check/data/health_status.dart';
 
 import 'fakes.dart';
+import 'progress_fakes.dart';
 import 'workout_fakes.dart';
 
 /// The whole app (real router, real cubits) with fake repositories on a
@@ -14,9 +15,11 @@ Future<void> pumpGymCapo(
   FakeProfileRepository? profile,
   FakeExerciseRepository? exercises,
   FakeWorkoutRepository? workouts,
-  FakeRestNotifier? notifier,
+  FakeProgressRepository? progress,
+  FakeNotifier? notifier,
   ManualClock? clock,
 }) async {
+  final repo = progress ?? FakeProgressRepository();
   tester.view.physicalSize = const Size(1179, 2556);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -31,7 +34,10 @@ Future<void> pumpGymCapo(
       ),
       exerciseRepository: exercises ?? FakeExerciseRepository(),
       workoutRepository: workouts ?? FakeWorkoutRepository(),
-      restNotifier: notifier ?? FakeRestNotifier(),
+      progressRepository: repo,
+      milestoneFeed: repo.feed,
+      phoneHealth: repo.phoneHealth,
+      notifier: notifier ?? FakeNotifier(),
       clock: clock ?? ManualClock(),
     ),
   );

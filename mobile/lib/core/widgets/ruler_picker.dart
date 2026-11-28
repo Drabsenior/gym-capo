@@ -13,6 +13,8 @@ class RulerPicker extends StatefulWidget {
     required this.onChanged,
     required this.unit,
     this.majorEvery = 10,
+    this.format,
+    this.tickLabel,
   });
 
   final double min;
@@ -24,6 +26,12 @@ class RulerPicker extends StatefulWidget {
 
   /// A long, labelled tick every this many steps.
   final int majorEvery;
+
+  /// How the big number reads (8000 → "8,000"). Defaults to plain digits.
+  final String Function(double value)? format;
+
+  /// How labels under the long ticks read (5000 → "5k").
+  final String Function(double value)? tickLabel;
 
   @override
   State<RulerPicker> createState() => _RulerPickerState();
@@ -112,7 +120,8 @@ class _RulerPickerState extends State<RulerPicker> {
   }
 
   String _format(double v) =>
-      widget.step < 1 ? v.toStringAsFixed(1) : v.round().toString();
+      widget.format?.call(v) ??
+      (widget.step < 1 ? v.toStringAsFixed(1) : v.round().toString());
 
   @override
   Widget build(BuildContext context) {
@@ -197,7 +206,8 @@ class _RulerPickerState extends State<RulerPicker> {
                           major: _isMultiple(_valueAt(i), widget.majorEvery),
                           mid: _isMultiple(_valueAt(i), widget.majorEvery / 2),
                           label: _isMultiple(_valueAt(i), widget.majorEvery)
-                              ? _valueAt(i).round().toString()
+                              ? (widget.tickLabel?.call(_valueAt(i)) ??
+                                    _valueAt(i).round().toString())
                               : null,
                           color: scheme.onSurface.withValues(alpha: 0.35),
                           labelStyle: theme.textTheme.labelLarge!.copyWith(

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../workout/ui/widgets/rest_timer_bar.dart';
 
-/// The frame around the four main tabs. go_router's StatefulShellRoute keeps
+/// The frame around the five main tabs. go_router's StatefulShellRoute keeps
 /// each tab's own navigation stack alive while you switch between them.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
@@ -37,7 +37,12 @@ class AppShell extends StatelessWidget {
               NavigationDestination(
                 icon: Icon(Icons.insights_outlined),
                 selectedIcon: Icon(Icons.insights_rounded),
-                label: 'History',
+                label: 'Progress',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.calendar_month_outlined),
+                selectedIcon: Icon(Icons.calendar_month_rounded),
+                label: 'Calendar',
               ),
               NavigationDestination(
                 icon: Icon(Icons.menu_book_outlined),

@@ -105,7 +105,8 @@ class HomePage extends StatelessWidget {
                   children: [
                     _StatTile('🎂', 'Age', '${profile.age}'),
                     _StatTile('📏', 'Height', '${profile.heightCm.round()} cm'),
-                    _StatTile('⚖️', 'Weight', _kg(profile.startWeightKg)),
+                    // Today's weight and its trend live on the Progress tab.
+                    _StatTile('⚖️', 'Start', _kg(profile.startWeightKg)),
                     _StatTile(
                       '🏁',
                       'Target',

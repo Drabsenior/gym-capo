@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../core/notifications/rest_notifier.dart';
+import '../../../core/notifications/notifier.dart';
 import '../../../core/time/clock.dart';
 
 enum RestPhase { idle, running, done }
@@ -40,7 +40,7 @@ class RestTimerCubit extends Cubit<RestTimerState> {
   RestTimerCubit(this._clock, this._notifier) : super(const RestTimerState());
 
   final Clock _clock;
-  final RestNotifier _notifier;
+  final Notifier _notifier;
   StreamSubscription<void>? _ticks;
 
   void start(Duration rest) {

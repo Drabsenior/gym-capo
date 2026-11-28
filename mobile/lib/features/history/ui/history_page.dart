@@ -49,7 +49,7 @@ class HistoryPage extends StatelessWidget {
                       margin: const EdgeInsets.only(bottom: 12),
                       child: InkWell(
                         borderRadius: BorderRadius.circular(24),
-                        onTap: () => context.push('${Routes.history}/${w.id}'),
+                        onTap: () => context.push(Routes.workout(w.id)),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(

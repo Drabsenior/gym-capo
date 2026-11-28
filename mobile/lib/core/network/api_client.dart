@@ -7,19 +7,26 @@ import '../storage/session_store.dart';
 ///
 /// `Accept: application/json` makes Laravel answer errors (validation,
 /// 401) as JSON instead of HTML redirects.
+///
+/// `X-Timezone` (an IANA name like "Africa/Addis_Ababa") lets the server
+/// work out the user's "today" for streaks, charts and the calendar.
 Dio createApiClient({
   required SessionStore session,
   required void Function() onUnauthorized,
+  String? timezone,
+  List<Interceptor> interceptors = const [],
 }) {
   final dio = Dio(
     BaseOptions(
       baseUrl: Env.apiBaseUrl,
       connectTimeout: const Duration(seconds: 5),
       receiveTimeout: const Duration(seconds: 10),
-      headers: {'Accept': 'application/json'},
+      headers: {'Accept': 'application/json', 'X-Timezone': ?timezone},
     ),
   );
-  dio.interceptors.add(AuthInterceptor(session, onUnauthorized));
+  dio.interceptors
+    ..add(AuthInterceptor(session, onUnauthorized))
+    ..addAll(interceptors);
   return dio;
 }
 
