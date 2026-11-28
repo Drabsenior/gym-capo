@@ -16,11 +16,11 @@ class CoachEvalTest extends TestCase
         File::deleteDirectory($out);
 
         $this->artisan('coach:eval', ['--strict' => true, '--out' => $out])
-            ->expectsOutputToContain('16/16 cases passed with the fake model.')
+            ->expectsOutputToContain('17/17 cases passed with the fake model.')
             ->assertSuccessful();
 
         $report = File::get("{$out}/latest-fake.md");
-        $this->assertStringContainsString('| grounding | 16/16 |', $report);
+        $this->assertStringContainsString('| grounding | 17/17 |', $report);
         $this->assertStringContainsString('### bench-progress', $report);
 
         // The eval user was rolled back.

@@ -5,7 +5,7 @@ An AI personal gym advisor that knows the user's training, food, weight, steps, 
 ## Decisions
 - **Platforms:** Android and iOS. Apple Health on iOS, Health Connect on Android, and sample data so the app runs anywhere.
 - **Coaching:** AI coach. Human-trainer chat is optional (Phase 8).
-- **AI provider:** chosen in Phase 4, behind one interface so a second provider is a small addition.
+- **AI provider:** behind one interface so a second provider is a small addition. Phase 4 shipped with a scripted practice model; a real provider (and with it the camera features) comes once there's an API key, so the AI-free work moved up to Phase 5.
 
 ## Principles
 1. **Code computes the numbers; the AI explains them.** Calorie targets, trends, and progression are calculated in code. The model never does the arithmetic.
@@ -54,9 +54,9 @@ Each phase ends with something that runs.
 | 2 | Workouts: library, live session, sets, rest timer, difficulty | A full gym session can be logged with rest notifications |
 | 3 | Trackers, calendar, milestones | Weight and steps charts track the goal; a milestone fires |
 | 4 | AI coach: tool-using chat, daily plan, push notifications, first evals | "How's my bench progressing?" is answered from real data; evals report |
-| 5 | Camera: equipment scanner, food photos, food log | A machine photo returns a how-to; a meal photo returns an editable estimate |
-| 6 | Video import and form check | A shared TikTok becomes a startable workout |
-| 7 | Body photos, supplements, weekly review | The weekly review reflects real changes; safety evals pass |
+| 5 | Food log, body-progress photos, supplements and diet changes (no AI) | A day of meals is tracked against a safe calorie target; two body photos compare side by side |
+| 6 | Camera (needs a vision model): equipment scanner, food photos | A machine photo returns a how-to; a meal photo returns an editable estimate |
+| 7 | Video import, form check, weekly review | A shared TikTok becomes a startable workout; the weekly review reflects real changes; safety evals pass |
 | 8 | Human trainer chat (optional) | A trainer and a user can message live |
 | 9 | Polish: CI, API docs, README, demo | A new developer can run it in minutes |
 

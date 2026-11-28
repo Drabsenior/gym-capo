@@ -103,6 +103,19 @@ class EvalFixture
             ]);
         }
 
+        // Today's food so far.
+        foreach ([
+            ['breakfast', 'Oats', 1, 190, 6.5],
+            ['breakfast', 'Egg', 2, 144, 12.6],
+            ['lunch', 'Tibs', 1, 450, 40],
+            ['lunch', 'Injera', 1, 180, 6],
+        ] as [$meal, $name, $servings, $kcal, $protein]) {
+            $user->foodEntries()->create([
+                'date' => $today->toDateString(), 'meal' => $meal, 'name' => $name,
+                'servings' => $servings, 'kcal' => $kcal, 'protein_g' => $protein,
+            ]);
+        }
+
         $user->milestones()->createMany([
             ['type' => MilestoneType::Lift, 'exercise_id' => $bench->id, 'target' => 70, 'baseline' => 60],
             ['type' => MilestoneType::Workouts, 'target' => 20, 'baseline' => 0],

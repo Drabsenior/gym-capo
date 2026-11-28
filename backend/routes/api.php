@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Body\BodyPhotoController;
+use App\Http\Controllers\Body\FoodController;
+use App\Http\Controllers\Body\LifestyleController;
 use App\Http\Controllers\Coach\CoachController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\HealthController;
@@ -96,4 +99,23 @@ Route::middleware(['auth:sanctum', 'timezone'])->group(function () {
     Route::post('/coach/conversations/{conversation}/messages', [CoachController::class, 'send'])
         ->middleware('throttle:coach');
     Route::delete('/coach/conversations/{conversation}', [CoachController::class, 'destroy']);
+
+    // Food log. Every change answers with the whole day (totals included).
+    Route::get('/foods', [FoodController::class, 'foods']);
+    Route::get('/food-log', [FoodController::class, 'day']);
+    Route::post('/food-log', [FoodController::class, 'store']);
+    Route::patch('/food-log/{entry}', [FoodController::class, 'update']);
+    Route::delete('/food-log/{entry}', [FoodController::class, 'destroy']);
+
+    // Private body-progress photos (encrypted at rest, never sent to an AI).
+    Route::get('/body-photos', [BodyPhotoController::class, 'index']);
+    Route::post('/body-photos', [BodyPhotoController::class, 'store'])->middleware('throttle:30,1');
+    Route::get('/body-photos/{photo}/image', [BodyPhotoController::class, 'image']);
+    Route::delete('/body-photos/{photo}', [BodyPhotoController::class, 'destroy']);
+
+    // Supplements and diet changes.
+    Route::get('/lifestyle-changes', [LifestyleController::class, 'index']);
+    Route::post('/lifestyle-changes', [LifestyleController::class, 'store']);
+    Route::patch('/lifestyle-changes/{change}', [LifestyleController::class, 'update']);
+    Route::delete('/lifestyle-changes/{change}', [LifestyleController::class, 'destroy']);
 });

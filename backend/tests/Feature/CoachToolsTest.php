@@ -46,13 +46,21 @@ class CoachToolsTest extends TestCase
         $this->assertTrue($outOfRange->isError);
     }
 
+    public function test_no_tool_can_reach_body_photos(): void
+    {
+        // Principle 3: body photos are never sent to an AI.
+        foreach (app(ToolRegistry::class)->definitions() as $tool) {
+            $this->assertStringNotContainsStringIgnoringCase('photo', $tool->name.' '.$tool->description);
+        }
+    }
+
     public function test_tool_definitions_are_stable_and_complete(): void
     {
         $names = array_map(fn ($d) => $d->name, app(ToolRegistry::class)->definitions());
 
         $this->assertSame([
             'get_profile', 'get_recent_workouts', 'get_exercise_progress', 'get_weight_trend',
-            'get_steps_summary', 'get_milestones', 'get_todays_plan',
+            'get_steps_summary', 'get_milestones', 'get_todays_plan', 'get_food_log',
         ], $names);
     }
 }

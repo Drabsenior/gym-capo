@@ -87,6 +87,9 @@ class FakeChatModel implements ChatModel
             || (! $lift && preg_match('/\b(weight|kg|kilos?)\b/i', $text))) {
             $calls[] = ['get_weight_trend', []];
         }
+        if (preg_match('/\b(food|ate|eat(en|ing)?|calories|kcal|protein|carbs|macros|meals?|diet)\b/i', $text)) {
+            $calls[] = ['get_food_log', []];
+        }
         if (preg_match('/\b(steps?|walk(s|ing|ed)?)\b/i', $text)) {
             $calls[] = ['get_steps_summary', []];
         }

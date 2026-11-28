@@ -65,6 +65,24 @@ class User extends Authenticatable
         return $this->hasMany(DailySteps::class);
     }
 
+    /** @return HasMany<FoodEntry, $this> */
+    public function foodEntries(): HasMany
+    {
+        return $this->hasMany(FoodEntry::class);
+    }
+
+    /** @return HasMany<BodyPhoto, $this> */
+    public function bodyPhotos(): HasMany
+    {
+        return $this->hasMany(BodyPhoto::class);
+    }
+
+    /** @return HasMany<LifestyleChange, $this> */
+    public function lifestyleChanges(): HasMany
+    {
+        return $this->hasMany(LifestyleChange::class);
+    }
+
     /** @return HasMany<CoachConversation, $this> */
     public function coachConversations(): HasMany
     {

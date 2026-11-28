@@ -44,6 +44,7 @@ class FakeReplies
                     'get_todays_plan' => $this->plan($result->content),
                     'get_recent_workouts' => $this->recent($result->content),
                     'get_profile' => $this->profile($result->content),
+                    'get_food_log' => $this->food($result->content),
                     default => '',
                 };
         }
@@ -201,6 +202,34 @@ class FakeReplies
         return "You're {$r['age']}, starting from {$this->n($r['start_weight_kg'])} kg"
             .($r['target_weight_kg'] !== null ? " and aiming for {$this->n($r['target_weight_kg'])} kg" : '')
             .', training on '.implode(', ', $r['training_days']).'.';
+    }
+
+    private function food(array $r): string
+    {
+        if ($r['targets'] === null) {
+            return 'Set up your profile and I can work out your targets.';
+        }
+        $t = $r['totals'];
+        $target = $r['targets'];
+        if ($r['entries'] === []) {
+            return "Nothing logged today yet. Your target is about {$this->n($target['kcal'])} kcal with {$target['protein_g']} g of protein. "
+                .'Log your first meal on the Home screen and I\'ll keep count.';
+        }
+
+        $left = $r['remaining'];
+        $out = "So far today: {$this->n($t['kcal'])} kcal and {$this->n($t['protein_g'])} g of protein, "
+            ."against about {$this->n($target['kcal'])} kcal and {$target['protein_g']} g. ";
+        $out .= $left['kcal'] >= 0
+            ? "That leaves {$this->n($left['kcal'])} kcal"
+            : 'You\'re '.$this->n(abs($left['kcal'])).' kcal over, no drama, tomorrow\'s a new day';
+        $out .= $left['protein_g'] > 0
+            ? " and {$this->n($left['protein_g'])} g of protein to go. 🍗"
+            : ', and protein is done. 💪';
+        if ($target['floored']) {
+            $out .= ' (Your target sits at a safe minimum, not lower, on purpose.)';
+        }
+
+        return $out;
     }
 
     private function set(array $set): string

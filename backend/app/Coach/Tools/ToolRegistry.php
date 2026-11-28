@@ -23,6 +23,7 @@ class ToolRegistry
         GetStepsSummary $steps,
         GetMilestones $milestones,
         GetTodaysPlan $plan,
+        GetFoodLog $food,
     ) {
         foreach (func_get_args() as $tool) {
             $this->tools[$tool->name()] = $tool;

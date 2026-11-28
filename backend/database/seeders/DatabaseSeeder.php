@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
             Profile::factory()->for($demo)->create(['created_at' => now()->subDays(DemoProgressSeeder::DAYS)]);
         }
 
-        $this->call(DemoProgressSeeder::class);
+        $this->call([FoodSeeder::class, DemoProgressSeeder::class]);
 
         $this->command?->info('Demo login: '.self::DEMO_PHONE.' / PIN '.UserFactory::PIN);
     }

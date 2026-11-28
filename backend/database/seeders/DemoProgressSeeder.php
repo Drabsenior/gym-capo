@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ChangeKind;
 use App\Enums\Difficulty;
 use App\Enums\MilestoneType;
 use App\Enums\TrackerSource;
 use App\Models\Exercise;
+use App\Models\Food;
 use App\Models\User;
 use App\Services\MilestoneTracker;
 use Illuminate\Database\Seeder;
@@ -54,6 +56,7 @@ class DemoProgressSeeder extends Seeder
 
         $this->workouts($user, $today);
         $this->milestones($user, $tracker);
+        $this->foodAndChanges($user, $today);
 
         $this->command?->info('Demo progress: '.self::DAYS.' days of weight, steps and workouts.');
     }
@@ -117,6 +120,32 @@ class DemoProgressSeeder extends Seeder
                 }
             }
             $session++;
+        }
+    }
+
+    /** Today's breakfast and lunch, plus a supplement and a diet change to look at. */
+    private function foodAndChanges(User $user, $today): void
+    {
+        if ($user->foodEntries()->where('date', $today->toDateString())->doesntExist()) {
+            foreach ([['breakfast', 'Chechebsa', 1], ['breakfast', 'Macchiato', 1], ['lunch', 'Shiro wat', 1], ['lunch', 'Injera', 2]] as [$meal, $name, $servings]) {
+                $food = Food::where('name', $name)->first();
+                if ($food === null) {
+                    continue;
+                }
+                $user->foodEntries()->create([
+                    'date' => $today->toDateString(), 'meal' => $meal, 'food_id' => $food->id, 'name' => $food->name,
+                    'servings' => $servings, 'kcal' => $food->kcal * $servings, 'protein_g' => $food->protein_g * $servings,
+                    'carbs_g' => $food->carbs_g * $servings, 'fat_g' => $food->fat_g * $servings,
+                ]);
+            }
+        }
+
+        if ($user->lifestyleChanges()->doesntExist()) {
+            $user->lifestyleChanges()->createMany([
+                ['kind' => ChangeKind::Supplement, 'name' => 'Creatine', 'dose' => '5 g a day', 'started_on' => $today->subDays(40)],
+                ['kind' => ChangeKind::Diet, 'name' => 'Cut sugary drinks', 'started_on' => $today->subDays(21)],
+                ['kind' => ChangeKind::Supplement, 'name' => 'Vitamin D', 'dose' => '1,000 IU', 'started_on' => $today->subDays(90), 'stopped_on' => $today->subDays(50)],
+            ]);
         }
     }
 
