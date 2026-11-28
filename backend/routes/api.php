@@ -13,6 +13,7 @@ use App\Http\Controllers\Progress\CalendarController;
 use App\Http\Controllers\Progress\MilestoneController;
 use App\Http\Controllers\Progress\StepsController;
 use App\Http\Controllers\Progress\WeighInController;
+use App\Http\Controllers\Scan\ScanController;
 use App\Http\Controllers\Workouts\WorkoutController;
 use App\Http\Controllers\Workouts\WorkoutExerciseController;
 use App\Http\Controllers\Workouts\WorkoutSetController;
@@ -104,6 +105,7 @@ Route::middleware(['auth:sanctum', 'timezone'])->group(function () {
     Route::get('/foods', [FoodController::class, 'foods']);
     Route::get('/food-log', [FoodController::class, 'day']);
     Route::post('/food-log', [FoodController::class, 'store']);
+    Route::post('/food-log/batch', [FoodController::class, 'storeMany']);
     Route::patch('/food-log/{entry}', [FoodController::class, 'update']);
     Route::delete('/food-log/{entry}', [FoodController::class, 'destroy']);
 
@@ -118,4 +120,12 @@ Route::middleware(['auth:sanctum', 'timezone'])->group(function () {
     Route::post('/lifestyle-changes', [LifestyleController::class, 'store']);
     Route::patch('/lifestyle-changes/{change}', [LifestyleController::class, 'update']);
     Route::delete('/lifestyle-changes/{change}', [LifestyleController::class, 'destroy']);
+
+    // Camera: photos go to the vision model and are then discarded.
+    Route::middleware('throttle:vision')->group(function () {
+        Route::post('/scan/equipment', [ScanController::class, 'equipment']);
+        Route::post('/scan/meal', [ScanController::class, 'meal']);
+    });
+    Route::get('/equipment', [ScanController::class, 'catalog']);
+    Route::get('/equipment/{key}', [ScanController::class, 'show'])->where('key', '[a-z_]+');
 });

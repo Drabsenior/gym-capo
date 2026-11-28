@@ -3,13 +3,16 @@
 namespace App\Http\Controllers\Body;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Body\LogFoodBatchRequest;
 use App\Http\Requests\Body\LogFoodRequest;
 use App\Models\Food;
 use App\Models\FoodEntry;
+use App\Models\User;
 use App\Services\FoodDay;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 class FoodController extends Controller
@@ -51,19 +54,21 @@ class FoodController extends Controller
     public function store(LogFoodRequest $request, FoodDay $day): JsonResponse
     {
         $data = $request->validated();
-        $food = isset($data['food_id']) ? Food::find($data['food_id']) : null;
-        $servings = (float) ($data['servings'] ?? 1);
-
-        $entry = $request->user()->foodEntries()->create([
-            'date' => $data['date'],
-            'meal' => $data['meal'],
-            'food_id' => $food?->id,
-            'name' => $data['name'] ?? $food->name,
-            'servings' => $servings,
-            ...$this->nutrition($food, $servings, $data),
-        ]);
+        $entry = $this->log($request->user(), $data['date'], $data['meal'], $data);
 
         return response()->json(['data' => $day->for($request->user(), $entry->date)], 201);
+    }
+
+    /** Several foods into one meal, all or nothing (a confirmed meal scan). */
+    public function storeMany(LogFoodBatchRequest $request, FoodDay $day): JsonResponse
+    {
+        $data = $request->validated();
+        $user = $request->user();
+
+        $entries = DB::transaction(fn () => collect($data['items'])
+            ->map(fn (array $item) => $this->log($user, $data['date'], $data['meal'], $item)));
+
+        return response()->json(['data' => $day->for($user, $entries->first()->date)], 201);
     }
 
     /**
@@ -95,6 +100,22 @@ class FoodController extends Controller
         $entry->delete();
 
         return response()->json(['data' => $day->for($request->user(), $date)]);
+    }
+
+    /** @param  array<string, mixed>  $item  food_id + servings, or a name and numbers */
+    private function log(User $user, string $date, string $meal, array $item): FoodEntry
+    {
+        $food = isset($item['food_id']) ? Food::find($item['food_id']) : null;
+        $servings = (float) ($item['servings'] ?? 1);
+
+        return $user->foodEntries()->create([
+            'date' => $date,
+            'meal' => $meal,
+            'food_id' => $food?->id,
+            'name' => $item['name'] ?? $food->name,
+            'servings' => $servings,
+            ...$this->nutrition($food, $servings, $item),
+        ]);
     }
 
     /** @return array{kcal: int, protein_g: float, carbs_g: float, fat_g: float} */

@@ -1,0 +1,2 @@
+# Timestamped raw runs stay local; latest-<model>.md is the report kept in git.
+*.json

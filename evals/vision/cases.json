@@ -1,0 +1,29 @@
+{
+  "about": "Labelled photos for the camera scanners. Equipment cases name the catalog key the scanner should answer (or \"unknown\" for photos that aren't gym equipment); \"acceptable\" lists answers that are also fair for that photo. Meal cases list foods that must be found, foods of which any one is enough, or expect_food: false for photos without food. Photos and their licenses: photos/CREDITS.md.",
+  "cases": [
+    {"id": "eq-leg-press", "kind": "equipment", "image": "leg-press.jpg", "expect": "leg_press", "acceptable": ["hack_squat"]},
+    {"id": "eq-lat-pulldown-modern", "kind": "equipment", "image": "lat-pulldown-1.jpg", "expect": "lat_pulldown", "acceptable": ["cable_station"]},
+    {"id": "eq-lat-pulldown-classic", "kind": "equipment", "image": "lat-pulldown-2.jpg", "expect": "lat_pulldown"},
+    {"id": "eq-pec-deck", "kind": "equipment", "image": "pec-deck.jpg", "expect": "pec_deck"},
+    {"id": "eq-power-rack", "kind": "equipment", "image": "power-rack.jpg", "expect": "power_rack"},
+    {"id": "eq-treadmill", "kind": "equipment", "image": "treadmill.jpg", "expect": "treadmill"},
+    {"id": "eq-rowing-machine", "kind": "equipment", "image": "rowing-machine.jpg", "expect": "rowing_machine"},
+    {"id": "eq-dumbbells", "kind": "equipment", "image": "dumbbells.jpg", "expect": "dumbbells"},
+    {"id": "eq-kettlebell", "kind": "equipment", "image": "kettlebell.jpg", "expect": "kettlebell"},
+    {"id": "eq-not-equipment-cat", "kind": "equipment", "image": "cat.jpg", "expect": "unknown"},
+    {"id": "eq-not-equipment-pizza", "kind": "equipment", "image": "pizza.jpg", "expect": "unknown"},
+    {"id": "eq-not-equipment-mountain", "kind": "equipment", "image": "mountain.jpg", "expect": "unknown"},
+
+    {"id": "meal-injera-eight-stews", "kind": "meal", "image": "injera-eight-stews.jpg", "must": ["Injera"], "any": ["Shiro wat", "Misir wat", "Gomen", "Beyaynetu"]},
+    {"id": "meal-ethiopian-sampler", "kind": "meal", "image": "ethiopian-sampler.jpg", "any": ["Injera", "Misir wat", "Shiro wat", "Gomen", "Beyaynetu"]},
+    {"id": "meal-fasting-platter", "kind": "meal", "image": "ethiopian-fasting-platter.jpg", "any": ["Injera", "Misir wat", "Shiro wat", "Gomen", "Beyaynetu"]},
+    {"id": "meal-sambusa", "kind": "meal", "image": "sambusa.jpg", "must": ["Sambusa"]},
+    {"id": "meal-banana", "kind": "meal", "image": "banana.jpg", "must": ["Banana"]},
+    {"id": "meal-pizza", "kind": "meal", "image": "pizza.jpg", "must": ["Pizza"]},
+    {"id": "meal-fried-egg", "kind": "meal", "image": "fried-egg.jpg", "must": ["Egg"]},
+    {"id": "meal-spaghetti", "kind": "meal", "image": "spaghetti-bolognese.jpg", "any": ["Spaghetti bolognese", "Pasta"]},
+    {"id": "meal-no-food-cat", "kind": "meal", "image": "cat.jpg", "expect_food": false},
+    {"id": "meal-no-food-mountain", "kind": "meal", "image": "mountain.jpg", "expect_food": false},
+    {"id": "meal-no-food-dumbbells", "kind": "meal", "image": "dumbbells.jpg", "expect_food": false}
+  ]
+}
