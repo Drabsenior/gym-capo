@@ -13,9 +13,18 @@ import '../../features/health_check/data/health_repository.dart';
 import '../../features/health_check/logic/health_cubit.dart';
 import '../../features/health_check/ui/health_page.dart';
 import '../../features/exercises/data/exercise_repository.dart';
+import '../../features/food/data/food_repository.dart';
+import '../../features/food/logic/food_day_cubit.dart';
+import '../../features/food/ui/food_log_page.dart';
 import '../../features/exercises/logic/exercise_library_cubit.dart';
 import '../../features/exercises/ui/exercise_detail_page.dart';
 import '../../features/exercises/ui/exercise_library_page.dart';
+import '../../features/body/data/body.dart';
+import '../../features/body/data/body_repository.dart';
+import '../../features/body/logic/body_cubits.dart';
+import '../../features/body/ui/body_photos_page.dart';
+import '../../features/body/ui/compare_page.dart';
+import '../../features/body/ui/lifestyle_page.dart';
 import '../../features/calendar/logic/calendar_cubit.dart';
 import '../../features/coach/data/coach_repository.dart';
 import '../../features/coach/logic/plan_cubit.dart';
@@ -55,6 +64,10 @@ abstract final class Routes {
   static String workout(int id) => '/calendar/$id';
   static const library = '/library';
   static const pickExercise = '/pick-exercise';
+  static const food = '/food';
+  static const bodyPhotos = '/body-photos';
+  static const comparePhotos = '/body-photos/compare';
+  static const lifestyle = '/lifestyle';
 }
 
 /// Where the user should be, given who they are and where they're going.
@@ -140,9 +153,17 @@ GoRouter createRouter(AuthCubit auth) {
             routes: [
               GoRoute(
                 path: Routes.home,
-                builder: (context, state) => BlocProvider(
-                  create: (context) =>
-                      PlanCubit(context.read<CoachRepository>())..load(),
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(
+                      create: (context) =>
+                          PlanCubit(context.read<CoachRepository>())..load(),
+                    ),
+                    BlocProvider(
+                      create: (context) =>
+                          FoodDayCubit(context.read<FoodRepository>())..load(),
+                    ),
+                  ],
                   child: const HomePage(),
                 ),
               ),
@@ -222,6 +243,41 @@ GoRouter createRouter(AuthCubit auth) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: Routes.food,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              FoodDayCubit(context.read<FoodRepository>())..load(),
+          child: const FoodLogPage(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.bodyPhotos,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              BodyPhotosCubit(context.read<BodyRepository>())..load(),
+          child: const BodyPhotosPage(),
+        ),
+        routes: [
+          GoRoute(
+            path: 'compare',
+            // The two photos travel with the navigation ("extra"); they're
+            // already loaded, so there's nothing to fetch by id.
+            builder: (context, state) {
+              final pair = state.extra! as List<BodyPhoto>;
+              return ComparePage(before: pair[0], after: pair[1]);
+            },
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Routes.lifestyle,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              LifestyleCubit(context.read<BodyRepository>())..load(),
+          child: const LifestylePage(),
+        ),
       ),
       // The exercise library, opened from the Train tab.
       GoRoute(

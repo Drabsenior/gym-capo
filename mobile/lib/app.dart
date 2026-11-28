@@ -9,7 +9,9 @@ import 'core/time/clock.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/logic/auth_cubit.dart';
 import 'features/auth/logic/auth_state.dart';
+import 'features/body/data/body_repository.dart';
 import 'features/coach/data/coach_repository.dart';
+import 'features/food/data/food_repository.dart';
 import 'features/coach/logic/coach_cubit.dart';
 import 'features/exercises/data/exercise_repository.dart';
 import 'features/health_check/data/health_repository.dart';
@@ -32,9 +34,12 @@ class GymCapoApp extends StatefulWidget {
     required this.workoutRepository,
     required this.progressRepository,
     required this.coachRepository,
+    required this.foodRepository,
+    required this.bodyRepository,
     required this.milestoneFeed,
     required this.notifier,
     this.phoneHealth = const NoPhoneHealth(),
+    this.photoSource,
     this.clock = const SystemClock(),
   });
 
@@ -46,6 +51,11 @@ class GymCapoApp extends StatefulWidget {
   final WorkoutRepository workoutRepository;
   final ProgressRepository progressRepository;
   final CoachRepository coachRepository;
+  final FoodRepository foodRepository;
+  final BodyRepository bodyRepository;
+
+  /// Camera and photo library; the real one unless a test hands in a fake.
+  final PhotoSource? photoSource;
   final MilestoneFeed milestoneFeed;
   final PhoneHealth phoneHealth;
   final Notifier notifier;
@@ -92,6 +102,7 @@ class _GymCapoAppState extends State<GymCapoApp> {
         _rest.skip();
         _workout.reset();
         _coach.reset();
+        widget.bodyRepository.clearCache();
         widget.notifier.cancelDailyPlanReminder();
       default:
         break;
@@ -109,6 +120,11 @@ class _GymCapoAppState extends State<GymCapoApp> {
         RepositoryProvider.value(value: widget.workoutRepository),
         RepositoryProvider.value(value: widget.progressRepository),
         RepositoryProvider.value(value: widget.coachRepository),
+        RepositoryProvider.value(value: widget.foodRepository),
+        RepositoryProvider.value(value: widget.bodyRepository),
+        RepositoryProvider<PhotoSource>.value(
+          value: widget.photoSource ?? DevicePhotoSource(),
+        ),
         RepositoryProvider.value(value: widget.milestoneFeed),
         RepositoryProvider<PhoneHealth>.value(value: widget.phoneHealth),
         RepositoryProvider<Notifier>.value(value: widget.notifier),

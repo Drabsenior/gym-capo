@@ -6,6 +6,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take body-progress photos. They stay private to you and are never shown to the AI.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick body-progress photos from your library. They stay private to you.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Gym Capo reads your steps and weight to chart them against your goal.</string>
 	<key>NSHealthUpdateUsageDescription</key>

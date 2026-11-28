@@ -11,6 +11,8 @@ import '../../../core/format/format.dart';
 import '../../coach/data/coach.dart';
 import '../../coach/logic/coach_cubit.dart';
 import '../../coach/logic/plan_cubit.dart';
+import '../../food/logic/food_day_cubit.dart';
+import '../../food/ui/food_log_page.dart';
 import '../../workout/logic/active_workout_cubit.dart';
 import '../../workout/ui/widgets/elapsed_label.dart';
 import '../../profile/data/profile.dart';
@@ -90,6 +92,8 @@ class HomePage extends StatelessWidget {
                 _TrainCard(
                   isTrainingDay: profile.trainingDays.contains(now.weekday),
                 ),
+                const SizedBox(height: 16),
+                const _FoodCard(),
                 const SizedBox(height: 16),
                 _MissionCard(profile: profile),
                 const SizedBox(height: 16),
@@ -266,6 +270,38 @@ class _TrainCard extends StatelessWidget {
     ],
     PlanType.noProfile => const [],
   };
+}
+
+/// Today's calories and protein; tap for the full food log.
+class _FoodCard extends StatelessWidget {
+  const _FoodCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.watch<FoodDayCubit>();
+    final day = cubit.state.data;
+    Future<void> open() async {
+      await context.push(Routes.food);
+      await cubit.load(); // what was logged there shows here
+    }
+
+    if (day == null) {
+      return Card(
+        child: ListTile(
+          leading: const Text('🍽️', style: TextStyle(fontSize: 28)),
+          title: const Text('Food today'),
+          subtitle: const Text('Tap to log a meal'),
+          onTap: open,
+        ),
+      );
+    }
+    return InkWell(
+      key: const Key('home_food_card'),
+      borderRadius: BorderRadius.circular(24),
+      onTap: open,
+      child: FoodSummaryCard(day: day, compact: true),
+    );
+  }
 }
 
 String _kg(double v) => '${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)} kg';

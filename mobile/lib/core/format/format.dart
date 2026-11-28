@@ -122,3 +122,10 @@ String signedKg(double v) {
   final sign = rounded > 0 ? '+' : '−';
   return '$sign${kg(rounded.abs())}';
 }
+
+/// 0 → "today", 1 → "1 day", 5 → "5 days".
+String days(int n) => switch (n) {
+  0 => 'today',
+  1 => '1 day',
+  _ => '$n days',
+};

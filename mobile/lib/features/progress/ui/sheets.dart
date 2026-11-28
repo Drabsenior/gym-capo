@@ -4,107 +4,15 @@ import 'package:go_router/go_router.dart';
 import '../../../core/format/format.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/widgets/choice_card.dart';
+import '../../../core/widgets/sheet_frame.dart';
 import '../../../core/widgets/ruler_picker.dart';
 import '../../exercises/data/exercise.dart';
 import '../data/progress.dart';
 
-/// Saves and returns an error message, or null when it worked.
-typedef Submit = Future<String?> Function();
-
-/// Every sheet here ends the same way: a button that saves, shows a spinner
-/// while it does, and either closes the sheet or shows why it couldn't.
-class _SheetFrame extends StatefulWidget {
-  const _SheetFrame({
-    required this.title,
-    required this.subtitle,
-    required this.children,
-    required this.buttonLabel,
-    required this.onSubmit,
-  });
-
-  final String title;
-  final String subtitle;
-  final List<Widget> children;
-  final String buttonLabel;
-
-  /// null disables the button (something still needs choosing).
-  final Submit? onSubmit;
-
-  @override
-  State<_SheetFrame> createState() => _SheetFrameState();
-}
-
-class _SheetFrameState extends State<_SheetFrame> {
-  bool _saving = false;
-  String? _error;
-
-  Future<void> _submit() async {
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-    final error = await widget.onSubmit!();
-    if (!mounted) return;
-    if (error == null) {
-      Navigator.pop(context, true);
-    } else {
-      setState(() {
-        _saving = false;
-        _error = error;
-      });
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(widget.title, style: theme.textTheme.headlineSmall),
-            Text(
-              widget.subtitle,
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
-              ),
-            ),
-            const SizedBox(height: 20),
-            ...widget.children,
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                key: const Key('sheet_error'),
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: theme.colorScheme.error,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-            const SizedBox(height: 20),
-            FilledButton(
-              onPressed: _saving || widget.onSubmit == null ? null : _submit,
-              child: _saving
-                  ? const SizedBox.square(
-                      dimension: 22,
-                      child: CircularProgressIndicator(strokeWidth: 3),
-                    )
-                  : Text(widget.buttonLabel),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Today, yesterday, or the day before: most people log late, not early.
-class _DayChips extends StatelessWidget {
-  const _DayChips({
+class DayChips extends StatelessWidget {
+  const DayChips({
+    super.key,
     required this.today,
     required this.value,
     required this.onChanged,
@@ -165,14 +73,14 @@ class _LogWeightSheetState extends State<LogWeightSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return _SheetFrame(
+    return SheetFrame(
       title: 'Step on the scale ⚖️',
       subtitle:
           'Same time each day works best. Morning, after the bathroom, before breakfast.',
       buttonLabel: 'Save weigh-in',
       onSubmit: () => widget.onSave(_day, _kg),
       children: [
-        _DayChips(
+        DayChips(
           today: _today,
           value: _day,
           onChanged: (d) => setState(() => _day = d),
@@ -215,13 +123,13 @@ class _LogStepsSheetState extends State<LogStepsSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return _SheetFrame(
+    return SheetFrame(
       title: 'Add steps 👟',
       subtitle: 'From your watch, your phone, or your honest estimate.',
       buttonLabel: 'Save steps',
       onSubmit: () => widget.onSave(_day, _steps.round()),
       children: [
-        _DayChips(
+        DayChips(
           today: _today,
           value: _day,
           onChanged: (d) => setState(() => _day = d),
@@ -265,7 +173,7 @@ class _StepGoalSheetState extends State<StepGoalSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return _SheetFrame(
+    return SheetFrame(
       title: 'Daily step goal 🎯',
       subtitle: _quip,
       buttonLabel: 'Set goal',
@@ -337,7 +245,7 @@ class _NewMilestoneSheetState extends State<NewMilestoneSheet> {
   Widget build(BuildContext context) {
     final type = _type;
     if (type == null) {
-      return _SheetFrame(
+      return SheetFrame(
         title: 'New milestone 🏆',
         subtitle: 'Pick something worth a little party.',
         buttonLabel: 'Next',
@@ -356,7 +264,7 @@ class _NewMilestoneSheetState extends State<NewMilestoneSheet> {
     }
 
     final needsExercise = type == MilestoneType.lift && _exercise == null;
-    return _SheetFrame(
+    return SheetFrame(
       title: '${type.emoji} ${type.label}',
       subtitle: switch (type) {
         MilestoneType.bodyWeight => 'Where do you want the scale to say?',

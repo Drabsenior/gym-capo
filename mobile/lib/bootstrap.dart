@@ -8,7 +8,9 @@ import 'core/network/api_client.dart';
 import 'core/notifications/notifier.dart';
 import 'core/storage/session_store.dart';
 import 'features/auth/data/auth_repository.dart';
+import 'features/body/data/body_repository.dart';
 import 'features/coach/data/coach_repository.dart';
+import 'features/food/data/food_repository.dart';
 import 'features/exercises/data/exercise_repository.dart';
 import 'features/health_check/data/health_repository.dart';
 import 'features/profile/data/profile_repository.dart';
@@ -23,6 +25,7 @@ import 'features/workout/data/workout_repository.dart';
 Future<GymCapoApp> buildApp({
   Notifier? notifier,
   PhoneHealth? phoneHealth,
+  PhotoSource? photoSource,
 }) async {
   final session = SecureSessionStore();
   final timezone = await _timezone();
@@ -54,8 +57,11 @@ Future<GymCapoApp> buildApp({
     workoutRepository: WorkoutRepository(dio),
     progressRepository: ProgressRepository(dio),
     coachRepository: CoachRepository(dio),
+    foodRepository: FoodRepository(dio),
+    bodyRepository: BodyRepository(dio),
     phoneHealth: phoneHealth ?? DevicePhoneHealth(),
     milestoneFeed: milestones,
+    photoSource: photoSource,
     notifier: appNotifier,
   );
 }

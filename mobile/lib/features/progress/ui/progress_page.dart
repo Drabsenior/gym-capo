@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/routing/app_router.dart';
 
 import '../../../core/state/loadable.dart';
 import '../data/progress.dart';
@@ -135,6 +138,8 @@ class _ProgressPageState extends State<ProgressPage> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                const _BodyLinks(),
                 const SizedBox(height: 20),
                 BlocBuilder<MilestonesCubit, Loadable<List<Milestone>>>(
                   builder: (context, state) => _section(
@@ -210,6 +215,52 @@ class _SyncButton extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Ways into the private photo timeline and the supplements list.
+class _BodyLinks extends StatelessWidget {
+  const _BodyLinks();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tile(String emoji, String title, String subtitle, String route) =>
+        Expanded(
+          child: Card(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(24),
+              onTap: () => context.push(route),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(emoji, style: const TextStyle(fontSize: 28)),
+                    const SizedBox(height: 6),
+                    Text(title, style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
+    return Row(
+      children: [
+        tile('📸', 'Body photos', 'Private, side by side', Routes.bodyPhotos),
+        const SizedBox(width: 12),
+        tile(
+          '💊',
+          'Supplements & diet',
+          'What you started, when',
+          Routes.lifestyle,
+        ),
+      ],
     );
   }
 }
