@@ -1,0 +1,51 @@
+{
+ "count": 3,
+ "next": null,
+ "results": [
+  {
+   "id": 1,
+   "uuid": "33333333-3333-3333-3333-333333333333",
+   "category": {
+    "id": 11,
+    "name": "Legs"
+   },
+   "muscles": [
+    {
+     "id": 4,
+     "name": "Pectoralis major",
+     "name_en": "Chest"
+    }
+   ],
+   "muscles_secondary": [
+    {
+     "id": 5,
+     "name": "Triceps brachii",
+     "name_en": ""
+    }
+   ],
+   "equipment": [
+    {
+     "id": 1,
+     "name": "Barbell"
+    },
+    {
+     "id": 8,
+     "name": "Bench"
+    }
+   ],
+   "license": {
+    "short_name": "CC-BY-SA 4"
+   },
+   "license_author": "wger.de",
+   "images": [],
+   "translations": [
+    {
+     "language": 2,
+     "name": "Squat",
+     "description": "<p>Lie on the bench.</p><ol><li>Lower the bar</li><li>Press it up &amp; lock out</li></ol>",
+     "license_author": "deusinvictus"
+    }
+   ]
+  }
+ ]
+}

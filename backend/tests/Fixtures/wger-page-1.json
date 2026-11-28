@@ -1,0 +1,101 @@
+{
+ "count": 3,
+ "next": "https://wger.de/api/v2/exerciseinfo/?limit=50&offset=50",
+ "results": [
+  {
+   "id": 1,
+   "uuid": "11111111-1111-1111-1111-111111111111",
+   "category": {
+    "id": 11,
+    "name": "Chest"
+   },
+   "muscles": [
+    {
+     "id": 4,
+     "name": "Pectoralis major",
+     "name_en": "Chest"
+    }
+   ],
+   "muscles_secondary": [
+    {
+     "id": 5,
+     "name": "Triceps brachii",
+     "name_en": ""
+    }
+   ],
+   "equipment": [
+    {
+     "id": 1,
+     "name": "Barbell"
+    },
+    {
+     "id": 8,
+     "name": "Bench"
+    }
+   ],
+   "license": {
+    "short_name": "CC-BY-SA 4"
+   },
+   "license_author": "wger.de",
+   "images": [
+    {
+     "image": "https://wger.de/media/bench.png",
+     "is_main": true
+    }
+   ],
+   "translations": [
+    {
+     "language": 2,
+     "name": "Bench Press",
+     "description": "<p>Lie on the bench.</p><ol><li>Lower the bar</li><li>Press it up &amp; lock out</li></ol>",
+     "license_author": "deusinvictus"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "uuid": "22222222-2222-2222-2222-222222222222",
+   "category": {
+    "id": 11,
+    "name": "Chest"
+   },
+   "muscles": [
+    {
+     "id": 4,
+     "name": "Pectoralis major",
+     "name_en": "Chest"
+    }
+   ],
+   "muscles_secondary": [
+    {
+     "id": 5,
+     "name": "Triceps brachii",
+     "name_en": ""
+    }
+   ],
+   "equipment": [
+    {
+     "id": 1,
+     "name": "Barbell"
+    },
+    {
+     "id": 8,
+     "name": "Bench"
+    }
+   ],
+   "license": {
+    "short_name": "CC-BY-SA 4"
+   },
+   "license_author": "wger.de",
+   "images": [],
+   "translations": [
+    {
+     "language": 1,
+     "name": "Bankdr\u00fccken",
+     "description": "<p>Lie on the bench.</p><ol><li>Lower the bar</li><li>Press it up &amp; lock out</li></ol>",
+     "license_author": "deusinvictus"
+    }
+   ]
+  }
+ ]
+}
