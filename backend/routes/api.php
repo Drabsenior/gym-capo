@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Coach\CoachController;
 use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MeController;
@@ -86,4 +87,13 @@ Route::middleware(['auth:sanctum', 'timezone'])->group(function () {
     Route::get('/calendar', [CalendarController::class, 'month']);
     Route::get('/calendar/link', [CalendarController::class, 'link']);
     Route::post('/calendar/link/reset', [CalendarController::class, 'resetLink']);
+
+    // AI coach. Sending a message streams the reply (text/event-stream).
+    Route::get('/coach/plan/today', [CoachController::class, 'plan']);
+    Route::get('/coach/conversations', [CoachController::class, 'index']);
+    Route::post('/coach/conversations', [CoachController::class, 'store']);
+    Route::get('/coach/conversations/{conversation}', [CoachController::class, 'show']);
+    Route::post('/coach/conversations/{conversation}/messages', [CoachController::class, 'send'])
+        ->middleware('throttle:coach');
+    Route::delete('/coach/conversations/{conversation}', [CoachController::class, 'destroy']);
 });

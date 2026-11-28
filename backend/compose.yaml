@@ -19,6 +19,8 @@ services:
             IGNITION_LOCAL_SITES_PATH: '${PWD}'
         volumes:
             - '.:/var/www/html'
+            # Eval cases and reports live at the repo root (../evals).
+            - '../evals:/var/www/evals'
         networks:
             - sail
         depends_on:

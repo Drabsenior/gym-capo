@@ -25,6 +25,9 @@ class User extends Authenticatable
     // its own auth helpers working with it.
     protected $authPasswordName = 'pin';
 
+    /** Matches the column default, so a just-created user has it too. */
+    protected $attributes = ['timezone' => 'UTC'];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -60,6 +63,12 @@ class User extends Authenticatable
     public function dailySteps(): HasMany
     {
         return $this->hasMany(DailySteps::class);
+    }
+
+    /** @return HasMany<CoachConversation, $this> */
+    public function coachConversations(): HasMany
+    {
+        return $this->hasMany(CoachConversation::class);
     }
 
     /** @return HasMany<Milestone, $this> */

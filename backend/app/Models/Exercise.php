@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'wger_uuid',
@@ -45,5 +46,15 @@ class Exercise extends Model
         if ($term !== null && trim($term) !== '') {
             $query->where('name', 'like', '%'.trim($term).'%');
         }
+    }
+
+    /**
+     * Every time anyone did this exercise.
+     *
+     * @return HasMany<WorkoutExercise, $this>
+     */
+    public function workoutExercises(): HasMany
+    {
+        return $this->hasMany(WorkoutExercise::class);
     }
 }
