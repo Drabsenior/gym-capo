@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Profile;
 use App\Models\User;
+use Database\Factories\UserFactory;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -11,15 +13,18 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * A demo account for local development:
+     * phone +251 911 000 000, PIN 258036 (UserFactory::PIN).
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $demo = User::factory()->create([
+            'name' => 'Demo Lifter',
+            'phone' => '+251911000000',
         ]);
+
+        Profile::factory()->for($demo)->create();
+
+        $this->command?->info('Demo login: +251911000000 / PIN '.UserFactory::PIN);
     }
 }
