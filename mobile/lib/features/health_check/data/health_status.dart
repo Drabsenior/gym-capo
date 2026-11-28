@@ -1,5 +1,7 @@
+import 'package:equatable/equatable.dart';
+
 /// What `GET /api/health` returns.
-class HealthStatus {
+class HealthStatus extends Equatable {
   const HealthStatus({
     required this.status,
     required this.app,
@@ -20,4 +22,7 @@ class HealthStatus {
       checks: rawChecks.map((name, ok) => MapEntry(name, ok == true)),
     );
   }
+
+  @override
+  List<Object?> get props => [status, app, checks];
 }

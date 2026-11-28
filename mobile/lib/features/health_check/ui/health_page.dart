@@ -1,51 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/config/env.dart';
-import '../data/health_repository.dart';
 import '../data/health_status.dart';
+import '../logic/health_cubit.dart';
 
-class HealthPage extends StatefulWidget {
-  const HealthPage({super.key, required this.repository});
-
-  final HealthRepository repository;
-
-  @override
-  State<HealthPage> createState() => _HealthPageState();
-}
-
-class _HealthPageState extends State<HealthPage> {
-  late Future<HealthStatus> _status;
-
-  @override
-  void initState() {
-    super.initState();
-    _status = widget.repository.fetch();
-  }
-
-  void _refresh() => setState(() => _status = widget.repository.fetch());
+class HealthPage extends StatelessWidget {
+  const HealthPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Gym Capo')),
+      appBar: AppBar(title: const Text('Server status')),
       floatingActionButton: FloatingActionButton(
-        onPressed: _refresh,
+        onPressed: () => context.read<HealthCubit>().load(),
         tooltip: 'Check again',
         child: const Icon(Icons.refresh),
       ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: FutureBuilder<HealthStatus>(
-            future: _status,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const CircularProgressIndicator();
-              }
-              if (snapshot.hasError) {
-                return _Unreachable(error: snapshot.error!);
-              }
-              return _StatusView(status: snapshot.data!);
+          // The widget only draws; loading and error handling live in the
+          // cubit. A switch over the sealed state must cover every case.
+          child: BlocBuilder<HealthCubit, HealthState>(
+            builder: (context, state) => switch (state) {
+              HealthLoading() => const CircularProgressIndicator(),
+              HealthLoaded(:final status) => _StatusView(status: status),
+              HealthUnreachable() => const _Unreachable(),
             },
           ),
         ),
@@ -91,9 +72,7 @@ class _StatusView extends StatelessWidget {
 }
 
 class _Unreachable extends StatelessWidget {
-  const _Unreachable({required this.error});
-
-  final Object error;
+  const _Unreachable();
 
   @override
   Widget build(BuildContext context) {
@@ -102,11 +81,15 @@ class _Unreachable extends StatelessWidget {
       children: [
         const Icon(Icons.cloud_off, size: 64, color: Colors.red),
         const SizedBox(height: 16),
-        Text("Can't reach the API",
-            style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          "Can't reach the API",
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         const SizedBox(height: 8),
-        Text('Tried ${Env.apiBaseUrl}/health — is `sail up` running?',
-            textAlign: TextAlign.center),
+        Text(
+          'Tried ${Env.apiBaseUrl}/health — is `sail up` running?',
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }

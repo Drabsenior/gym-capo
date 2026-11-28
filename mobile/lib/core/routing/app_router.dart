@@ -1,0 +1,132 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/data/auth_repository.dart';
+import '../../features/auth/logic/auth_cubit.dart';
+import '../../features/auth/logic/auth_form_cubit.dart';
+import '../../features/auth/logic/auth_state.dart';
+import '../../features/auth/ui/sign_in_page.dart';
+import '../../features/auth/ui/sign_up_page.dart';
+import '../../features/auth/ui/splash_page.dart';
+import '../../features/auth/ui/welcome_page.dart';
+import '../../features/health_check/data/health_repository.dart';
+import '../../features/health_check/logic/health_cubit.dart';
+import '../../features/health_check/ui/health_page.dart';
+import '../../features/home/ui/home_page.dart';
+import '../../features/profile/data/profile_repository.dart';
+import '../../features/profile/logic/profile_form_cubit.dart';
+import '../../features/profile/ui/profile_wizard_page.dart';
+import 'stream_listenable.dart';
+
+abstract final class Routes {
+  static const splash = '/splash';
+  static const welcome = '/welcome';
+  static const login = '/login';
+  static const register = '/register';
+  static const onboarding = '/onboarding';
+  static const home = '/home';
+  static const editProfile = '/profile/edit';
+  static const status = '/status';
+}
+
+/// Where the user should be, given who they are and where they're going.
+/// Returns null to let them through. Kept free of widgets so it can be
+/// tested as a plain function.
+String? authRedirect(AuthState auth, String location) {
+  switch (auth) {
+    case AuthUnknown():
+      return location == Routes.splash ? null : Routes.splash;
+
+    case AuthUnauthenticated():
+      const open = {
+        Routes.welcome,
+        Routes.login,
+        Routes.register,
+        Routes.status,
+      };
+      return open.contains(location) ? null : Routes.welcome;
+
+    case AuthAuthenticated(:final user):
+      if (location == Routes.status) return null;
+      if (!user.hasProfile) {
+        return location == Routes.onboarding ? null : Routes.onboarding;
+      }
+      const entryScreens = {
+        Routes.splash,
+        Routes.welcome,
+        Routes.login,
+        Routes.register,
+        Routes.onboarding,
+      };
+      return entryScreens.contains(location) ? Routes.home : null;
+  }
+}
+
+GoRouter createRouter(AuthCubit auth) {
+  return GoRouter(
+    initialLocation: Routes.splash,
+    // Re-run redirect every time the session changes (sign in, sign out,
+    // token expired, profile saved).
+    refreshListenable: StreamListenable(auth.stream),
+    redirect: (context, state) =>
+        authRedirect(auth.state, state.matchedLocation),
+    routes: [
+      GoRoute(
+        path: Routes.splash,
+        builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: Routes.welcome,
+        builder: (context, state) => const WelcomePage(),
+      ),
+      GoRoute(
+        path: Routes.login,
+        // The form cubit is created with the screen and closed when the
+        // screen goes away, so each visit starts clean.
+        builder: (context, state) => BlocProvider(
+          create: (context) => AuthFormCubit(context.read<AuthRepository>()),
+          child: const SignInPage(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.register,
+        builder: (context, state) => BlocProvider(
+          create: (context) => AuthFormCubit(context.read<AuthRepository>()),
+          child: const SignUpPage(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.onboarding,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              ProfileFormCubit(context.read<ProfileRepository>()),
+          child: const ProfileWizardPage(),
+        ),
+      ),
+      GoRoute(path: Routes.home, builder: (context, state) => const HomePage()),
+      GoRoute(
+        path: Routes.editProfile,
+        builder: (context, state) {
+          final session = auth.state;
+          return BlocProvider(
+            create: (context) =>
+                ProfileFormCubit(context.read<ProfileRepository>()),
+            child: ProfileWizardPage(
+              initial: session is AuthAuthenticated
+                  ? session.user.profile
+                  : null,
+            ),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.status,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              HealthCubit(context.read<HealthRepository>())..load(),
+          child: const HealthPage(),
+        ),
+      ),
+    ],
+  );
+}

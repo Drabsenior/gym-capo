@@ -1,33 +1,61 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
-import 'core/network/api_client.dart';
+import 'core/routing/app_router.dart';
+import 'core/theme/app_theme.dart';
+import 'features/auth/data/auth_repository.dart';
+import 'features/auth/logic/auth_cubit.dart';
 import 'features/health_check/data/health_repository.dart';
-import 'features/health_check/ui/health_page.dart';
+import 'features/profile/data/profile_repository.dart';
 
-class GymCapoApp extends StatelessWidget {
-  const GymCapoApp({super.key, this.healthRepository});
+class GymCapoApp extends StatefulWidget {
+  const GymCapoApp({
+    super.key,
+    required this.authRepository,
+    required this.profileRepository,
+    required this.healthRepository,
+  });
 
-  /// Injected in tests; built from the real API client otherwise.
-  final HealthRepository? healthRepository;
+  // Passed in rather than built here, so tests can hand in fakes.
+  final AuthRepository authRepository;
+  final ProfileRepository profileRepository;
+  final HealthRepository healthRepository;
+
+  @override
+  State<GymCapoApp> createState() => _GymCapoAppState();
+}
+
+class _GymCapoAppState extends State<GymCapoApp> {
+  // Created once for the app's lifetime. Building them in build() would make
+  // a new router (and lose navigation) on every rebuild.
+  late final AuthCubit _auth = AuthCubit(widget.authRepository)..restore();
+  late final GoRouter _router = createRouter(_auth);
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _auth.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Gym Capo',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFE8572A)),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFE8572A),
-          brightness: Brightness.dark,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: widget.authRepository),
+        RepositoryProvider.value(value: widget.profileRepository),
+        RepositoryProvider.value(value: widget.healthRepository),
+      ],
+      child: BlocProvider.value(
+        value: _auth,
+        child: MaterialApp.router(
+          title: 'Gym Capo',
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(Brightness.light),
+          darkTheme: buildTheme(Brightness.dark),
+          routerConfig: _router,
         ),
-        useMaterial3: true,
-      ),
-      home: HealthPage(
-        repository: healthRepository ?? HealthRepository(createApiClient()),
       ),
     );
   }

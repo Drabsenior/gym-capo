@@ -1,13 +1,17 @@
 import 'package:dio/dio.dart';
 
 import '../config/env.dart';
+import '../storage/session_store.dart';
 
 /// One configured HTTP client for the whole app.
 ///
-/// `Accept: application/json` matters: without it, Laravel answers some
-/// errors (like validation failures) with an HTML redirect instead of JSON.
-Dio createApiClient() {
-  return Dio(
+/// `Accept: application/json` makes Laravel answer errors (validation,
+/// 401) as JSON instead of HTML redirects.
+Dio createApiClient({
+  required SessionStore session,
+  required void Function() onUnauthorized,
+}) {
+  final dio = Dio(
     BaseOptions(
       baseUrl: Env.apiBaseUrl,
       connectTimeout: const Duration(seconds: 5),
@@ -15,4 +19,32 @@ Dio createApiClient() {
       headers: {'Accept': 'application/json'},
     ),
   );
+  dio.interceptors.add(AuthInterceptor(session, onUnauthorized));
+  return dio;
+}
+
+/// Runs around every request: adds the token on the way out, and reports a
+/// rejected token on the way back so the app can sign the user out.
+class AuthInterceptor extends Interceptor {
+  AuthInterceptor(this._session, this._onUnauthorized);
+
+  final SessionStore _session;
+  final void Function() _onUnauthorized;
+
+  @override
+  Future<void> onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    final token = await _session.readToken();
+    if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    handler.next(options);
+  }
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final sentToken = err.requestOptions.headers.containsKey('Authorization');
+    if (err.response?.statusCode == 401 && sentToken) _onUnauthorized();
+    handler.next(err);
+  }
 }

@@ -1,0 +1,318 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/routing/app_router.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/day_picker.dart';
+import '../../auth/logic/auth_cubit.dart';
+import '../../auth/logic/auth_state.dart';
+import '../../profile/data/profile.dart';
+
+const _coachQuips = [
+  'The hardest lift of the day is lifting yourself off the couch.',
+  'Leg day is not optional. We checked.',
+  'Water, sleep, protein. The holy trinity.',
+  'Progress, not perfection. But also, progress.',
+  'Muscles grow while you rest. Naps are basically training.',
+  'Nobody ever regretted a workout. Except burpees. Everyone regrets burpees.',
+  'Small plates still count. Ego is not a muscle.',
+];
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  String _greeting(DateTime now) => switch (now.hour) {
+    < 12 => 'Morning! The barbell missed you.',
+    < 17 => 'Perfect time for an afternoon pump.',
+    _ => 'Evening. Even legends need recovery.',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AuthCubit, AuthState>(
+      builder: (context, state) {
+        // Briefly true while signing out, before the router moves away.
+        if (state is! AuthAuthenticated || state.user.profile == null) {
+          return const Scaffold();
+        }
+        final user = state.user;
+        final profile = user.profile!;
+        final theme = Theme.of(context);
+        final now = DateTime.now();
+        final dayOfYear = now.difference(DateTime(now.year)).inDays;
+
+        return Scaffold(
+          body: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Hey ${user.firstName} 👋',
+                            style: theme.textTheme.headlineMedium,
+                          ),
+                          Text(
+                            _greeting(now),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.6,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Server status',
+                      icon: const Icon(Icons.dns_outlined),
+                      onPressed: () => context.push(Routes.status),
+                    ),
+                    IconButton(
+                      tooltip: 'Sign out',
+                      icon: const Icon(Icons.logout_rounded),
+                      onPressed: () => context.read<AuthCubit>().logout(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                _MissionCard(profile: profile),
+                const SizedBox(height: 16),
+                _WeekCard(days: profile.trainingDays, today: now.weekday),
+                const SizedBox(height: 16),
+                GridView(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  // A fixed tile height (rather than a width:height ratio)
+                  // so text never gets squeezed on narrow phones.
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    mainAxisExtent: 104,
+                  ),
+                  children: [
+                    _StatTile('🎂', 'Age', '${profile.age}'),
+                    _StatTile('📏', 'Height', '${profile.heightCm.round()} cm'),
+                    _StatTile('⚖️', 'Weight', _kg(profile.startWeightKg)),
+                    _StatTile(
+                      '🏁',
+                      'Target',
+                      profile.targetWeightKg == null
+                          ? 'Not set'
+                          : _kg(profile.targetWeightKg!),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
+                    leading: const Text('💡', style: TextStyle(fontSize: 28)),
+                    title: const Text('Coach says'),
+                    subtitle: Text(_coachQuips[dayOfYear % _coachQuips.length]),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: () => context.push(Routes.editProfile),
+                  icon: const Icon(Icons.tune_rounded),
+                  label: const Text('Edit profile'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+String _kg(double v) => '${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)} kg';
+
+class _MissionCard extends StatelessWidget {
+  const _MissionCard({required this.profile});
+
+  final Profile profile;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: Brand.heroGradient,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'YOUR MISSION',
+                      style: text.labelLarge?.copyWith(
+                        color: Colors.white70,
+                        letterSpacing: 1.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      profile.goal.label,
+                      style: text.headlineMedium?.copyWith(color: Colors.white),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      profile.goal.tagline,
+                      style: text.bodyLarge?.copyWith(color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+              Text(profile.goal.emoji, style: const TextStyle(fontSize: 56)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _Pill('🗓️ ${profile.trainingDaysPerWeek} days a week'),
+              _Pill('${profile.experience.emoji} ${profile.experience.label}'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: Brand.lime,
+        borderRadius: BorderRadius.circular(40),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(color: Brand.ink, fontWeight: FontWeight.w800),
+      ),
+    );
+  }
+}
+
+class _WeekCard extends StatelessWidget {
+  const _WeekCard({required this.days, required this.today});
+
+  final List<int> days;
+  final int today;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Your training week', style: theme.textTheme.titleMedium),
+            Text(
+              'Lime days are gym days. Today wears the ring.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                for (var d = 1; d <= 7; d++)
+                  Container(
+                    width: 38,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: days.contains(d)
+                          ? Brand.lime
+                          : scheme.surfaceContainerHigh,
+                      border: d == today
+                          ? Border.all(color: scheme.primary, width: 3)
+                          : null,
+                    ),
+                    child: Text(
+                      weekdayLetters[d - 1],
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: days.contains(d) ? Brand.ink : scheme.onSurface,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile(this.emoji, this.label, this.value);
+
+  final String emoji;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '$emoji  $label',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+              ),
+            ),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(value, style: theme.textTheme.headlineSmall),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
