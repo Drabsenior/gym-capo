@@ -5,6 +5,10 @@ use App\Http\Controllers\ExerciseController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Progress\CalendarController;
+use App\Http\Controllers\Progress\MilestoneController;
+use App\Http\Controllers\Progress\StepsController;
+use App\Http\Controllers\Progress\WeighInController;
 use App\Http\Controllers\Workouts\WorkoutController;
 use App\Http\Controllers\Workouts\WorkoutExerciseController;
 use App\Http\Controllers\Workouts\WorkoutSetController;
@@ -23,8 +27,16 @@ Route::prefix('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum');
 });
 
-// Everything below needs a valid Bearer token.
-Route::middleware('auth:sanctum')->group(function () {
+// The phone's calendar app subscribes to this. It can't log in, so the
+// unguessable token in the address is the key.
+Route::get('/calendar/feed/{token}.ics', [CalendarController::class, 'feed'])
+    ->where('token', '[A-Za-z0-9]{40}')
+    ->middleware('throttle:60,1')
+    ->name('calendar.feed');
+
+// Everything below needs a valid Bearer token. "timezone" saves the phone's
+// timezone from the X-Timezone header, so "today" is the user's today.
+Route::middleware(['auth:sanctum', 'timezone'])->group(function () {
     Route::get('/me', MeController::class);
     Route::put('/me/profile', [ProfileController::class, 'update']);
 
@@ -54,4 +66,24 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/exercises/{workoutExercise}/sets/{set}', [WorkoutSetController::class, 'update']);
         Route::delete('/exercises/{workoutExercise}/sets/{set}', [WorkoutSetController::class, 'destroy']);
     });
+
+    // Trackers. Dates are the user's calendar days: PUT /weigh-ins/2026-11-28.
+    $date = '[0-9]{4}-[0-9]{2}-[0-9]{2}';
+    Route::get('/weigh-ins', [WeighInController::class, 'index']);
+    Route::post('/weigh-ins/sync', [WeighInController::class, 'sync']);
+    Route::put('/weigh-ins/{date}', [WeighInController::class, 'upsert'])->where('date', $date);
+    Route::delete('/weigh-ins/{date}', [WeighInController::class, 'destroy'])->where('date', $date);
+
+    Route::get('/steps', [StepsController::class, 'index']);
+    Route::post('/steps/sync', [StepsController::class, 'sync']);
+    Route::put('/steps/goal', [StepsController::class, 'goal']);
+    Route::put('/steps/{date}', [StepsController::class, 'upsert'])->where('date', $date);
+
+    Route::get('/milestones', [MilestoneController::class, 'index']);
+    Route::post('/milestones', [MilestoneController::class, 'store']);
+    Route::delete('/milestones/{milestone}', [MilestoneController::class, 'destroy']);
+
+    Route::get('/calendar', [CalendarController::class, 'month']);
+    Route::get('/calendar/link', [CalendarController::class, 'link']);
+    Route::post('/calendar/link/reset', [CalendarController::class, 'resetLink']);
 });

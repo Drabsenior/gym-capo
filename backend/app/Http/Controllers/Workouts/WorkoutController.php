@@ -68,7 +68,7 @@ class WorkoutController extends Controller
         Gate::authorize('own', $workout);
 
         if (! $workout->isActive()) {
-            return $this->full($workout); // already finished: nothing to do
+            return $this->full($workout)->additional(['milestones_achieved' => []]); // already finished: nothing to do
         }
 
         if (! $workout->sets()->exists()) {
@@ -81,7 +81,9 @@ class WorkoutController extends Controller
         $workout->workoutExercises()->whereNull('finished_at')->update(['finished_at' => now()]);
         $workout->update(['finished_at' => now()]);
 
-        return $this->full($workout->refresh());
+        // A new top lift or the Nth workout may have completed a milestone.
+        return $this->full($workout->refresh())
+            ->additional(['milestones_achieved' => $this->milestonesAchieved($workout->user)]);
     }
 
     public function destroy(Workout $workout): Response

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -14,7 +15,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'phone', 'pin'])]
-#[Hidden(['pin', 'remember_token'])]
+#[Hidden(['pin', 'remember_token', 'calendar_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -47,5 +48,32 @@ class User extends Authenticatable
     public function workouts(): HasMany
     {
         return $this->hasMany(Workout::class);
+    }
+
+    /** @return HasMany<WeighIn, $this> */
+    public function weighIns(): HasMany
+    {
+        return $this->hasMany(WeighIn::class);
+    }
+
+    /** @return HasMany<DailySteps, $this> */
+    public function dailySteps(): HasMany
+    {
+        return $this->hasMany(DailySteps::class);
+    }
+
+    /** @return HasMany<Milestone, $this> */
+    public function milestones(): HasMany
+    {
+        return $this->hasMany(Milestone::class);
+    }
+
+    /**
+     * Midnight today where the user is. The server runs in UTC, so in Addis
+     * Ababa (UTC+3) "today" starts three hours before the server's does.
+     */
+    public function localToday(): CarbonImmutable
+    {
+        return CarbonImmutable::now($this->timezone ?? 'UTC')->startOfDay();
     }
 }

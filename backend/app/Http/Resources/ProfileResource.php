@@ -22,6 +22,7 @@ class ProfileResource extends JsonResource
             'experience' => $this->experience,
             'training_days' => $this->training_days,
             'training_days_per_week' => count($this->training_days),
+            'daily_step_goal' => $this->daily_step_goal,
             'updated_at' => $this->updated_at,
         ];
     }

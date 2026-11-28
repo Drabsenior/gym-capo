@@ -12,19 +12,28 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
+    public const DEMO_PHONE = '+251911000000';
+
     /**
-     * A demo account for local development:
+     * A demo account for local development, with two months of history:
      * phone +251 911 000 000, PIN 258036 (UserFactory::PIN).
+     * Safe to run again.
      */
     public function run(): void
     {
-        $demo = User::factory()->create([
-            'name' => 'Demo Lifter',
-            'phone' => '+251911000000',
-        ]);
+        $demo = User::where('phone', self::DEMO_PHONE)->first()
+            ?? User::factory()->create([
+                'name' => 'Demo Lifter',
+                'phone' => self::DEMO_PHONE,
+                'timezone' => 'Africa/Addis_Ababa',
+            ]);
 
-        Profile::factory()->for($demo)->create();
+        if ($demo->profile()->doesntExist()) {
+            Profile::factory()->for($demo)->create(['created_at' => now()->subDays(DemoProgressSeeder::DAYS)]);
+        }
 
-        $this->command?->info('Demo login: +251911000000 / PIN '.UserFactory::PIN);
+        $this->call(DemoProgressSeeder::class);
+
+        $this->command?->info('Demo login: '.self::DEMO_PHONE.' / PIN '.UserFactory::PIN);
     }
 }

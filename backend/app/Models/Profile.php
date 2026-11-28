@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'goal',
     'experience',
     'training_days',
+    'daily_step_goal',
 ])]
 class Profile extends Model
 {
@@ -39,6 +40,7 @@ class Profile extends Model
             'start_weight_kg' => 'decimal:1',
             'target_weight_kg' => 'decimal:1',
             'training_days' => 'array',
+            'daily_step_goal' => 'integer',
         ];
     }
 
