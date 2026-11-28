@@ -130,7 +130,9 @@ void main() {
       auth: FakeAuthRepository(savedUser: onboardedUser),
     );
 
-    await tester.tap(find.text('Library'));
+    await tester.tap(find.text('Train'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Browse exercises'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('exercise_search')), 'squ');
     await tester.pump(const Duration(milliseconds: 350)); // debounce

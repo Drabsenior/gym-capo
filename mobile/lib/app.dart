@@ -9,6 +9,8 @@ import 'core/time/clock.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/logic/auth_cubit.dart';
 import 'features/auth/logic/auth_state.dart';
+import 'features/coach/data/coach_repository.dart';
+import 'features/coach/logic/coach_cubit.dart';
 import 'features/exercises/data/exercise_repository.dart';
 import 'features/health_check/data/health_repository.dart';
 import 'features/profile/data/profile_repository.dart';
@@ -29,6 +31,7 @@ class GymCapoApp extends StatefulWidget {
     required this.exerciseRepository,
     required this.workoutRepository,
     required this.progressRepository,
+    required this.coachRepository,
     required this.milestoneFeed,
     required this.notifier,
     this.phoneHealth = const NoPhoneHealth(),
@@ -42,6 +45,7 @@ class GymCapoApp extends StatefulWidget {
   final ExerciseRepository exerciseRepository;
   final WorkoutRepository workoutRepository;
   final ProgressRepository progressRepository;
+  final CoachRepository coachRepository;
   final MilestoneFeed milestoneFeed;
   final PhoneHealth phoneHealth;
   final Notifier notifier;
@@ -64,12 +68,14 @@ class _GymCapoAppState extends State<GymCapoApp> {
     widget.clock,
     widget.notifier,
   );
+  late final CoachCubit _coach = CoachCubit(widget.coachRepository);
   late final GoRouter _router = createRouter(_auth);
 
   @override
   void dispose() {
     _router.dispose();
     _rest.close();
+    _coach.close();
     _workout.close();
     _auth.close();
     super.dispose();
@@ -81,9 +87,12 @@ class _GymCapoAppState extends State<GymCapoApp> {
     switch (state) {
       case AuthAuthenticated(:final user) when user.hasProfile:
         _workout.load();
+        widget.notifier.scheduleDailyPlanReminder();
       case AuthUnauthenticated():
         _rest.skip();
         _workout.reset();
+        _coach.reset();
+        widget.notifier.cancelDailyPlanReminder();
       default:
         break;
     }
@@ -99,6 +108,7 @@ class _GymCapoAppState extends State<GymCapoApp> {
         RepositoryProvider.value(value: widget.exerciseRepository),
         RepositoryProvider.value(value: widget.workoutRepository),
         RepositoryProvider.value(value: widget.progressRepository),
+        RepositoryProvider.value(value: widget.coachRepository),
         RepositoryProvider.value(value: widget.milestoneFeed),
         RepositoryProvider<PhoneHealth>.value(value: widget.phoneHealth),
         RepositoryProvider<Notifier>.value(value: widget.notifier),
@@ -109,6 +119,7 @@ class _GymCapoAppState extends State<GymCapoApp> {
           BlocProvider.value(value: _auth),
           BlocProvider.value(value: _workout),
           BlocProvider.value(value: _rest),
+          BlocProvider.value(value: _coach),
         ],
         child: BlocListener<AuthCubit, AuthState>(
           // Only when the kind of session changes, not on every profile edit.

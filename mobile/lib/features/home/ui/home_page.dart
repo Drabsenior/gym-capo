@@ -7,6 +7,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/day_picker.dart';
 import '../../auth/logic/auth_cubit.dart';
 import '../../auth/logic/auth_state.dart';
+import '../../../core/format/format.dart';
+import '../../coach/data/coach.dart';
+import '../../coach/logic/coach_cubit.dart';
+import '../../coach/logic/plan_cubit.dart';
 import '../../workout/logic/active_workout_cubit.dart';
 import '../../workout/ui/widgets/elapsed_label.dart';
 import '../../profile/data/profile.dart';
@@ -143,64 +147,125 @@ class HomePage extends StatelessWidget {
   }
 }
 
-/// "Start a workout", or "jump back in" when one is already running.
+/// Today's plan from the coach, or "jump back in" when a workout is running.
 class _TrainCard extends StatelessWidget {
   const _TrainCard({required this.isTrainingDay});
 
   final bool isTrainingDay;
 
+  void _askWhy(BuildContext context) {
+    context.read<CoachCubit>().send('What should I do today?');
+    context.go(Routes.coach);
+  }
+
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
-      builder: (context, state) {
-        final running = state is WorkoutRunning ? state.workout : null;
-        return Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Brand.lime,
-            borderRadius: BorderRadius.circular(28),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                running != null
-                    ? '🔥 Workout in progress'
-                    : isTrainingDay
-                    ? "Today's a gym day 💪"
-                    : 'Rest day… or is it? 😏',
-                style: text.titleLarge?.copyWith(color: Brand.ink),
-              ),
-              if (running != null)
-                ElapsedLabel(
-                  since: running.startedAt,
-                  style: text.headlineMedium?.copyWith(color: Brand.ink),
-                )
-              else
+    final ink = text.bodyLarge?.copyWith(color: Brand.ink);
+    return BlocListener<ActiveWorkoutCubit, ActiveWorkoutState>(
+      // A finished workout changes today's plan to "done".
+      listenWhen: (a, b) => b is WorkoutFinished,
+      listener: (context, _) => context.read<PlanCubit>().load(),
+      child: BlocBuilder<ActiveWorkoutCubit, ActiveWorkoutState>(
+        builder: (context, workout) {
+          final running = workout is WorkoutRunning ? workout.workout : null;
+          final plan = context.watch<PlanCubit>().state.data;
+          return Container(
+            key: const Key('plan_card'),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Brand.lime,
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (running == null)
+                  Text(
+                    "TODAY'S PLAN",
+                    style: text.labelLarge?.copyWith(
+                      color: Brand.ink.withValues(alpha: 0.6),
+                      letterSpacing: 1.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 Text(
-                  isTrainingDay
-                      ? 'The weights miss you. Go say hi.'
-                      : 'Rest is training too. But a walk never hurt anyone.',
-                  style: text.bodyLarge?.copyWith(color: Brand.ink),
+                  running != null
+                      ? '🔥 Workout in progress'
+                      : plan != null && plan.headline.isNotEmpty
+                      ? plan.headline
+                      : isTrainingDay
+                      ? "Today's a gym day 💪"
+                      : 'Rest day… or is it? 😏',
+                  style: text.titleLarge?.copyWith(color: Brand.ink),
                 ),
-              const SizedBox(height: 14),
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: Brand.ink,
-                  foregroundColor: Colors.white,
+                const SizedBox(height: 4),
+                if (running != null)
+                  ElapsedLabel(
+                    since: running.startedAt,
+                    style: text.headlineMedium?.copyWith(color: Brand.ink),
+                  )
+                else if (plan != null)
+                  ..._planLines(plan, ink)
+                else
+                  Text(
+                    isTrainingDay
+                        ? 'The weights miss you. Go say hi.'
+                        : 'Rest is training too. But a walk never hurt anyone.',
+                    style: ink,
+                  ),
+                const SizedBox(height: 14),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: Brand.ink,
+                    foregroundColor: Colors.white,
+                  ),
+                  onPressed: () => context.go(Routes.train),
+                  child: Text(
+                    running != null ? 'Jump back in' : 'Start a workout',
+                  ),
                 ),
-                onPressed: () => context.go(Routes.train),
-                child: Text(
-                  running != null ? 'Jump back in' : 'Start a workout',
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+                if (running == null && plan != null)
+                  TextButton(
+                    style: TextButton.styleFrom(foregroundColor: Brand.ink),
+                    onPressed: () => _askWhy(context),
+                    child: const Text('Why this plan? Ask the coach 💬'),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
+
+  List<Widget> _planLines(
+    TodayPlan plan,
+    TextStyle? style,
+  ) => switch (plan.type) {
+    PlanType.training => [
+      for (final e in plan.exercises)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            '• ${e.name}  ${e.sets} × ${e.reps}'
+            '${e.weightKg != null && e.weightKg! > 0 ? ' · ${kg(e.weightKg!)}' : ''}',
+            style: style,
+          ),
+        ),
+    ],
+    PlanType.rest => [
+      Text(
+        'Steps: ${thousands(plan.stepsToday)} of ${thousands(plan.stepGoal)}. '
+        'A walk would be lovely.',
+        style: style,
+      ),
+    ],
+    PlanType.done => [
+      Text('Done for today. Recover like a pro 💤', style: style),
+    ],
+    PlanType.noProfile => const [],
+  };
 }
 
 String _kg(double v) => '${v.toStringAsFixed(v % 1 == 0 ? 0 : 1)} kg';

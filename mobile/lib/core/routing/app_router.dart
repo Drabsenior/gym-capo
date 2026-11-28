@@ -17,6 +17,9 @@ import '../../features/exercises/logic/exercise_library_cubit.dart';
 import '../../features/exercises/ui/exercise_detail_page.dart';
 import '../../features/exercises/ui/exercise_library_page.dart';
 import '../../features/calendar/logic/calendar_cubit.dart';
+import '../../features/coach/data/coach_repository.dart';
+import '../../features/coach/logic/plan_cubit.dart';
+import '../../features/coach/ui/coach_page.dart';
 import '../../features/calendar/ui/calendar_page.dart';
 import '../../features/history/logic/history_cubit.dart';
 import '../../features/history/ui/history_page.dart';
@@ -45,6 +48,7 @@ abstract final class Routes {
   static const editProfile = '/profile/edit';
   static const status = '/status';
   static const train = '/train';
+  static const coach = '/coach';
   static const progress = '/progress';
   static const calendar = '/calendar';
   static const allWorkouts = '/calendar/all';
@@ -136,7 +140,11 @@ GoRouter createRouter(AuthCubit auth) {
             routes: [
               GoRoute(
                 path: Routes.home,
-                builder: (context, state) => const HomePage(),
+                builder: (context, state) => BlocProvider(
+                  create: (context) =>
+                      PlanCubit(context.read<CoachRepository>())..load(),
+                  child: const HomePage(),
+                ),
               ),
             ],
           ),
@@ -145,6 +153,14 @@ GoRouter createRouter(AuthCubit auth) {
               GoRoute(
                 path: Routes.train,
                 builder: (context, state) => const TrainPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.coach,
+                builder: (context, state) => const CoachPage(),
               ),
             ],
           ),
@@ -205,26 +221,22 @@ GoRouter createRouter(AuthCubit auth) {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: Routes.library,
-                builder: (context, state) => BlocProvider(
-                  create: (context) =>
-                      ExerciseLibraryCubit(context.read<ExerciseRepository>())
-                        ..init(),
-                  child: const ExerciseLibraryPage(),
-                ),
-                routes: [
-                  GoRoute(
-                    path: ':id',
-                    builder: (context, state) => ExerciseDetailPage(
-                      exerciseId: int.parse(state.pathParameters['id']!),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+        ],
+      ),
+      // The exercise library, opened from the Train tab.
+      GoRoute(
+        path: Routes.library,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              ExerciseLibraryCubit(context.read<ExerciseRepository>())..init(),
+          child: const ExerciseLibraryPage(),
+        ),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (context, state) => ExerciseDetailPage(
+              exerciseId: int.parse(state.pathParameters['id']!),
+            ),
           ),
         ],
       ),

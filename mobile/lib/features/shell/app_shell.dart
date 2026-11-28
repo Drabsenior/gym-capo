@@ -35,6 +35,11 @@ class AppShell extends StatelessWidget {
                 label: 'Train',
               ),
               NavigationDestination(
+                icon: Icon(Icons.chat_bubble_outline_rounded),
+                selectedIcon: Icon(Icons.chat_bubble_rounded),
+                label: 'Coach',
+              ),
+              NavigationDestination(
                 icon: Icon(Icons.insights_outlined),
                 selectedIcon: Icon(Icons.insights_rounded),
                 label: 'Progress',
@@ -43,11 +48,6 @@ class AppShell extends StatelessWidget {
                 icon: Icon(Icons.calendar_month_outlined),
                 selectedIcon: Icon(Icons.calendar_month_rounded),
                 label: 'Calendar',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book_rounded),
-                label: 'Library',
               ),
             ],
           ),

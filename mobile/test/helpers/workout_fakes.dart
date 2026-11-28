@@ -64,8 +64,10 @@ class FakeNotifier implements Notifier {
   int cancels = 0;
   int permissionRequests = 0;
 
+  int dailyReminders = 0;
+
   @override
-  Future<void> init() async {}
+  Future<void> init({String? timezone}) async {}
 
   @override
   Future<void> requestPermission() async => permissionRequests++;
@@ -78,6 +80,15 @@ class FakeNotifier implements Notifier {
 
   @override
   Future<void> showMilestone(String title) async => milestones.add(title);
+
+  @override
+  Future<void> scheduleDailyPlanReminder({
+    int hour = 7,
+    int minute = 30,
+  }) async => dailyReminders++;
+
+  @override
+  Future<void> cancelDailyPlanReminder() async => dailyReminders = 0;
 }
 
 class FakeExerciseRepository implements ExerciseRepository {

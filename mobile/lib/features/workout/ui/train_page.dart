@@ -110,6 +110,12 @@ class _StartViewState extends State<_StartView> {
             onPressed: _starting ? null : _start,
             child: const Text('Start workout'),
           ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () => context.push(Routes.library),
+            icon: const Icon(Icons.menu_book_rounded),
+            label: const Text('Browse exercises'),
+          ),
         ],
       ),
     );

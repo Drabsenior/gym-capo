@@ -8,6 +8,7 @@ import 'core/network/api_client.dart';
 import 'core/notifications/notifier.dart';
 import 'core/storage/session_store.dart';
 import 'features/auth/data/auth_repository.dart';
+import 'features/coach/data/coach_repository.dart';
 import 'features/exercises/data/exercise_repository.dart';
 import 'features/health_check/data/health_repository.dart';
 import 'features/profile/data/profile_repository.dart';
@@ -24,8 +25,9 @@ Future<GymCapoApp> buildApp({
   PhoneHealth? phoneHealth,
 }) async {
   final session = SecureSessionStore();
+  final timezone = await _timezone();
   final appNotifier = notifier ?? LocalNotifier();
-  await appNotifier.init();
+  await appNotifier.init(timezone: timezone);
   final milestones = MilestoneFeed();
 
   // The HTTP client must tell the auth repository about 401s, and the auth
@@ -35,7 +37,7 @@ Future<GymCapoApp> buildApp({
   final dio = createApiClient(
     session: session,
     onUnauthorized: () => auth.handleUnauthorized(),
-    timezone: await _timezone(),
+    timezone: timezone,
     interceptors: [MilestoneInterceptor(milestones)],
   );
   auth = AuthRepository(
@@ -51,6 +53,7 @@ Future<GymCapoApp> buildApp({
     exerciseRepository: ExerciseRepository(dio),
     workoutRepository: WorkoutRepository(dio),
     progressRepository: ProgressRepository(dio),
+    coachRepository: CoachRepository(dio),
     phoneHealth: phoneHealth ?? DevicePhoneHealth(),
     milestoneFeed: milestones,
     notifier: appNotifier,

@@ -43,12 +43,10 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
-      appBar: widget.picker
-          ? AppBar(title: const Text('Add an exercise'))
-          : null,
+      appBar: AppBar(
+        title: Text(widget.picker ? 'Add an exercise' : 'Exercise library'),
+      ),
       body: SafeArea(
         child: BlocBuilder<ExerciseLibraryCubit, ExerciseLibraryState>(
           builder: (context, state) {
@@ -56,14 +54,6 @@ class _ExerciseLibraryPageState extends State<ExerciseLibraryPage> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!widget.picker)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                    child: Text(
-                      'Exercise library',
-                      style: theme.textTheme.headlineMedium,
-                    ),
-                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                   child: TextField(

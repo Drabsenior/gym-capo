@@ -8,7 +8,9 @@ import 'package:timezone/timezone.dart' as tz;
 /// Local notifications: "rest is over" (even when the phone is locked) and
 /// "milestone reached".
 abstract interface class Notifier {
-  Future<void> init();
+  /// [timezone] is the phone's IANA zone ("Africa/Addis_Ababa"), so daily
+  /// reminders fire at local time.
+  Future<void> init({String? timezone});
   Future<void> requestPermission();
   Future<void> scheduleRestEnd(DateTime at);
 
@@ -18,6 +20,12 @@ abstract interface class Notifier {
   /// Posts a milestone right away. It stays in the notification list, so
   /// it's there to admire later.
   Future<void> showMilestone(String title);
+
+  /// Every morning: "today's plan is ready". Scheduling again replaces it,
+  /// so it's safe to call on every sign-in.
+  Future<void> scheduleDailyPlanReminder({int hour = 7, int minute = 30});
+
+  Future<void> cancelDailyPlanReminder();
 }
 
 /// Schedules local notifications with the OS. Once scheduled, the OS fires
@@ -28,6 +36,7 @@ abstract interface class Notifier {
 class LocalNotifier implements Notifier {
   final _plugin = FlutterLocalNotificationsPlugin();
   static const _id = 7;
+  static const _planId = 8;
   var _milestoneId = 1000;
   static const _lines = [
     'Rest is over. The barbell is getting lonely.',
@@ -48,8 +57,9 @@ class LocalNotifier implements Notifier {
   );
 
   @override
-  Future<void> init() => _guard(() async {
+  Future<void> init({String? timezone}) => _guard(() async {
     tzdata.initializeTimeZones();
+    if (timezone != null) tz.setLocalLocation(tz.getLocation(timezone));
     await _plugin.initialize(
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
@@ -124,6 +134,46 @@ class LocalNotifier implements Notifier {
       notificationDetails: _milestoneDetails,
     ),
   );
+
+  static const _planDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'daily_plan',
+      'Daily plan',
+      channelDescription: "A morning nudge with today's plan",
+    ),
+    iOS: DarwinNotificationDetails(),
+  );
+
+  @override
+  Future<void> scheduleDailyPlanReminder({int hour = 7, int minute = 30}) =>
+      _guard(() async {
+        final now = tz.TZDateTime.now(tz.local);
+        var at = tz.TZDateTime(
+          tz.local,
+          now.year,
+          now.month,
+          now.day,
+          hour,
+          minute,
+        );
+        if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+        await _plugin.zonedSchedule(
+          id: _planId,
+          scheduledDate: at,
+          notificationDetails: _planDetails,
+          // A few minutes late is fine for a morning nudge, so no
+          // exact-alarm permission is needed.
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          // Repeat every day at this time.
+          matchDateTimeComponents: DateTimeComponents.time,
+          title: "Today's plan is ready 📋",
+          body: 'Your coach sorted it while you slept. Tap to see it.',
+        );
+      });
+
+  @override
+  Future<void> cancelDailyPlanReminder() =>
+      _guard(() => _plugin.cancel(id: _planId));
 
   Future<void> _guard(Future<void> Function() action) async {
     try {

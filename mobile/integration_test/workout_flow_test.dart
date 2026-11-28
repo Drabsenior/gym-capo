@@ -90,7 +90,8 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
     await snap(tester, '31-history');
 
-    await tapText(tester, 'Library');
+    await tapText(tester, 'Train');
+    await tapText(tester, 'Browse exercises');
     await tester.pumpAndSettle(const Duration(seconds: 1));
     await snap(tester, '32-library');
     await tester.enterText(find.byType(TextField).first, 'bench press');

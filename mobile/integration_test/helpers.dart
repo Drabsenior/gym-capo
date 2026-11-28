@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_capo/core/notifications/notifier.dart';
@@ -56,4 +58,28 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
     scrollable: find.byType(Scrollable).first,
   );
   await tester.pumpAndSettle();
+}
+
+/// Pumps until [done] is true. For screens that never "settle", like the
+/// coach's typing dots.
+Future<void> pumpUntil(
+  WidgetTester tester,
+  bool Function() done, {
+  Duration timeout = const Duration(seconds: 20),
+}) async {
+  final end = DateTime.now().add(timeout);
+  while (!done()) {
+    if (DateTime.now().isAfter(end)) {
+      throw TimeoutException('Condition not met in $timeout');
+    }
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+/// True once the coach has finished replying (Send works again).
+bool coachIdle(WidgetTester tester) {
+  final send = find.byKey(const Key('coach_send'));
+  return send.evaluate().isNotEmpty &&
+      tester.widget<IconButton>(send).onPressed != null;
 }
