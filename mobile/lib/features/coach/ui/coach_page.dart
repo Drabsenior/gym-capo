@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/theme/app_theme.dart';
 import '../data/coach.dart';
 import '../logic/coach_cubit.dart';
+import '../../trainer/ui/trainer_card.dart';
 
 /// Questions one tap away, so most chats need no typing at all.
 const coachSuggestions = [
@@ -94,6 +95,7 @@ class _CoachPageState extends State<CoachPage> {
                     ],
                   ),
                 ),
+                const TrainerCard(),
                 Expanded(
                   child: _Messages(state: state, onAsk: _send),
                 ),

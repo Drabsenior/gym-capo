@@ -9,6 +9,7 @@ import 'fakes.dart';
 import 'progress_fakes.dart';
 import 'phase7_fakes.dart';
 import 'scan_fakes.dart';
+import 'trainer_fakes.dart';
 import 'workout_fakes.dart';
 
 /// The whole app (real router, real cubits) with fake repositories on a
@@ -29,6 +30,8 @@ Future<void> pumpGymCapo(
   FakeReviewRepository? review,
   FakeFormCheckRepository? formCheck,
   FakeVideoSource? videos,
+  FakeTrainerRepository? trainer,
+  FakeLive? live,
   FakeNotifier? notifier,
   ManualClock? clock,
 }) async {
@@ -55,6 +58,8 @@ Future<void> pumpGymCapo(
       routineRepository: routines ?? FakeRoutineRepository(),
       reviewRepository: review ?? FakeReviewRepository(),
       formCheckRepository: formCheck ?? FakeFormCheckRepository(),
+      trainerRepository: trainer ?? FakeTrainerRepository(),
+      live: live ?? FakeLive(),
       videoSource: videos ?? FakeVideoSource(),
       photoSource: photos ?? FakePhotoSource(),
       milestoneFeed: repo.feed,

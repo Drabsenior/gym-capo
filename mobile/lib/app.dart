@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/notifications/notifier.dart';
+import 'core/realtime/live.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/time/clock.dart';
@@ -24,6 +25,7 @@ import 'features/form_check/data/form_check.dart';
 import 'features/review/data/review_repository.dart';
 import 'features/routines/data/routine_repository.dart';
 import 'features/scan/data/scan_repository.dart';
+import 'features/trainer/data/trainer_repository.dart';
 import 'features/workout/data/workout_repository.dart';
 import 'features/workout/logic/active_workout_cubit.dart';
 import 'features/workout/logic/rest_timer_cubit.dart';
@@ -44,6 +46,8 @@ class GymCapoApp extends StatefulWidget {
     required this.routineRepository,
     required this.reviewRepository,
     required this.formCheckRepository,
+    required this.trainerRepository,
+    required this.live,
     required this.milestoneFeed,
     required this.notifier,
     this.phoneHealth = const NoPhoneHealth(),
@@ -66,6 +70,10 @@ class GymCapoApp extends StatefulWidget {
   final RoutineRepository routineRepository;
   final ReviewRepository reviewRepository;
   final FormCheckRepository formCheckRepository;
+  final TrainerRepository trainerRepository;
+
+  /// Live updates (trainer chat); a fake in widget tests.
+  final Live live;
 
   /// Camera and photo library; the real one unless a test hands in a fake.
   final PhotoSource? photoSource;
@@ -122,6 +130,7 @@ class _GymCapoAppState extends State<GymCapoApp> {
         widget.bodyRepository.clearCache();
         widget.notifier.cancelDailyPlanReminder();
         widget.notifier.cancelWeeklyReviewReminder();
+        widget.live.close();
       default:
         break;
     }
@@ -144,6 +153,8 @@ class _GymCapoAppState extends State<GymCapoApp> {
         RepositoryProvider.value(value: widget.routineRepository),
         RepositoryProvider.value(value: widget.reviewRepository),
         RepositoryProvider.value(value: widget.formCheckRepository),
+        RepositoryProvider.value(value: widget.trainerRepository),
+        RepositoryProvider<Live>.value(value: widget.live),
         RepositoryProvider<VideoSource>.value(
           value: widget.videoSource ?? DeviceVideoSource(),
         ),

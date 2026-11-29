@@ -6,6 +6,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'app.dart';
 import 'core/network/api_client.dart';
 import 'core/notifications/notifier.dart';
+import 'core/realtime/live.dart';
 import 'core/storage/session_store.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/body/data/body_repository.dart';
@@ -13,6 +14,7 @@ import 'features/form_check/data/form_check.dart';
 import 'features/review/data/review_repository.dart';
 import 'features/routines/data/routine_repository.dart';
 import 'features/scan/data/scan_repository.dart';
+import 'features/trainer/data/trainer_repository.dart';
 import 'features/coach/data/coach_repository.dart';
 import 'features/food/data/food_repository.dart';
 import 'features/exercises/data/exercise_repository.dart';
@@ -68,6 +70,8 @@ Future<GymCapoApp> buildApp({
     routineRepository: RoutineRepository(dio),
     reviewRepository: ReviewRepository(dio),
     formCheckRepository: FormCheckRepository(dio),
+    trainerRepository: TrainerRepository(dio),
+    live: ReverbLive(dio),
     phoneHealth: phoneHealth ?? DevicePhoneHealth(),
     milestoneFeed: milestones,
     photoSource: photoSource,

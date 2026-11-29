@@ -16,5 +16,13 @@ class AuthFormCubit extends SubmitCubit<User> {
     required String name,
     required String phone,
     required String pin,
-  }) => run(() => _repository.register(name: name, phone: phone, pin: pin));
+    bool trainer = false,
+  }) => run(
+    () => _repository.register(
+      name: name,
+      phone: phone,
+      pin: pin,
+      trainer: trainer,
+    ),
+  );
 }

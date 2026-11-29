@@ -26,6 +26,9 @@ class _SignUpPageState extends State<SignUpPage> {
   _Stage _stage = _Stage.name;
   final _name = TextEditingController();
   PhoneNumber _phone = const PhoneNumber(ethiopia);
+
+  /// Signing up to coach clients rather than to train.
+  bool _trainer = false;
   String? _firstPin;
 
   /// Set when the confirmation didn't match, shown back on the PIN step.
@@ -65,6 +68,7 @@ class _SignUpPageState extends State<SignUpPage> {
       name: _name.text.trim(),
       phone: _phone.e164,
       pin: pin,
+      trainer: _trainer,
     );
   }
 
@@ -109,7 +113,9 @@ class _SignUpPageState extends State<SignUpPage> {
                 key: const ValueKey(_Stage.name),
                 emoji: '🙌',
                 title: 'First things first',
-                subtitle: 'What should your coach shout during the last rep?',
+                subtitle: _trainer
+                    ? 'What do your clients call you? (Besides "please, one more set".)'
+                    : 'What should your coach shout during the last rep?',
                 progress: 0.25,
                 onBack: _back,
                 primaryLabel: 'Continue',
@@ -134,6 +140,21 @@ class _SignUpPageState extends State<SignUpPage> {
                       onSubmitted: (_) {
                         if (_name.text.trim().isNotEmpty) _go(_Stage.phone);
                       },
+                    ),
+                    const SizedBox(height: 20),
+                    SegmentedButton<bool>(
+                      key: const Key('signup_role'),
+                      showSelectedIcon: false,
+                      segments: const [
+                        ButtonSegment(value: false, label: Text('🏋️ I train')),
+                        ButtonSegment(
+                          value: true,
+                          label: Text('📋 I coach people'),
+                        ),
+                      ],
+                      selected: {_trainer},
+                      onSelectionChanged: (v) =>
+                          setState(() => _trainer = v.first),
                     ),
                   ],
                 ),

@@ -48,8 +48,10 @@ class AuthRepository {
     required String name,
     required String phone,
     required String pin,
+    bool trainer = false,
   }) => _authenticate('/auth/register', {
     'name': name,
+    if (trainer) 'role': 'trainer',
     'phone': phone,
     'pin': pin,
     // The app already made the user type it twice before sending.

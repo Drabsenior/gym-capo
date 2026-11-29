@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/routing/app_router.dart';
 
 import '../../../core/state/loadable.dart';
+import '../../../core/time/clock.dart';
 import '../data/progress.dart';
 import '../logic/progress_cubits.dart';
 import 'sheets.dart';
@@ -50,6 +51,7 @@ class _ProgressPageState extends State<ProgressPage> {
     _sheet(
       LogWeightSheet(
         startKg: s?.latestKg ?? s?.startKg ?? 75,
+        today: context.read<Clock>().now(),
         onSave: (day, kg) => _andMilestones(cubit.log(day, kg)),
       ),
     );
@@ -62,6 +64,7 @@ class _ProgressPageState extends State<ProgressPage> {
         initial: history?.summary.average == 0
             ? 6000
             : history?.summary.average ?? 6000,
+        today: context.read<Clock>().now(),
         onSave: (day, steps) => _andMilestones(cubit.log(day, steps)),
       ),
     );

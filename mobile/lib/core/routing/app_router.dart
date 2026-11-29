@@ -61,6 +61,18 @@ import '../../features/scan/logic/equipment_scan_cubit.dart';
 import '../../features/scan/logic/meal_scan_cubit.dart';
 import '../../features/scan/ui/equipment_scan_page.dart';
 import '../../features/scan/ui/meal_scan_page.dart';
+import '../../features/trainer/data/trainer.dart';
+import '../../features/trainer/data/trainer_repository.dart';
+import '../../features/trainer/logic/chat_cubit.dart';
+import '../../features/trainer/logic/client_progress_cubit.dart';
+import '../../features/trainer/logic/clients_cubit.dart';
+import '../../features/trainer/logic/coaching_cubit.dart';
+import '../../features/trainer/logic/connect_cubit.dart';
+import '../../features/trainer/ui/client_page.dart';
+import '../../features/trainer/ui/connect_page.dart';
+import '../../features/trainer/ui/member_chat_page.dart';
+import '../../features/trainer/ui/trainer_home_page.dart';
+import '../realtime/live.dart';
 import 'stream_listenable.dart';
 
 abstract final class Routes {
@@ -89,6 +101,10 @@ abstract final class Routes {
   static const importWorkout = '/import';
   static const review = '/review';
   static const formCheck = '/form-check';
+  static const trainerConnect = '/trainer/connect';
+  static const trainerChat = '/trainer/chat';
+  static const clients = '/clients';
+  static String client(int linkId) => '/clients/$linkId';
 }
 
 /// Where the user should be, given who they are and where they're going.
@@ -110,6 +126,11 @@ String? authRedirect(AuthState auth, String location) {
 
     case AuthAuthenticated(:final user):
       if (location == Routes.status) return null;
+      // Trainers have their own corner of the app and no body profile.
+      if (user.isTrainer) {
+        return location.startsWith(Routes.clients) ? null : Routes.clients;
+      }
+      if (location.startsWith(Routes.clients)) return Routes.home;
       if (!user.hasProfile) {
         return location == Routes.onboarding ? null : Routes.onboarding;
       }
@@ -123,6 +144,10 @@ String? authRedirect(AuthState auth, String location) {
       return entryScreens.contains(location) ? Routes.home : null;
   }
 }
+
+/// The signed-in user's id. Only called while building screens that need a
+/// session, which the redirect guarantees.
+int _meId(AuthCubit auth) => (auth.state as AuthAuthenticated).user.id;
 
 GoRouter createRouter(AuthCubit auth) {
   return GoRouter(
@@ -206,7 +231,14 @@ GoRouter createRouter(AuthCubit auth) {
             routes: [
               GoRoute(
                 path: Routes.coach,
-                builder: (context, state) => const CoachPage(),
+                builder: (context, state) => BlocProvider(
+                  create: (context) => CoachingCubit(
+                    context.read<TrainerRepository>(),
+                    context.read<Live>(),
+                    meId: _meId(auth),
+                  )..load(),
+                  child: const CoachPage(),
+                ),
               ),
             ],
           ),
@@ -311,6 +343,84 @@ GoRouter createRouter(AuthCubit auth) {
           create: (context) => ImportCubit(context.read<RoutineRepository>()),
           child: ImportPage(initialUrl: state.extra as String?),
         ),
+      ),
+      // The human trainer, member side. The Coach tab's CoachingCubit travels
+      // as "extra" so the card there updates as you connect or chat.
+      GoRoute(
+        path: Routes.trainerConnect,
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: state.extra! as CoachingCubit),
+            BlocProvider(
+              create: (context) =>
+                  ConnectCubit(context.read<TrainerRepository>()),
+            ),
+          ],
+          child: const ConnectPage(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.trainerChat,
+        builder: (context, state) {
+          final coaching = state.extra! as CoachingCubit;
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: coaching),
+              BlocProvider(
+                create: (context) => ChatCubit(
+                  context.read<TrainerRepository>(),
+                  context.read<Live>(),
+                  linkId: coaching.state.data!.id,
+                  meId: coaching.meId,
+                )..open(),
+              ),
+            ],
+            child: const MemberChatPage(),
+          );
+        },
+      ),
+      // The trainer's side: their clients, then one client's chat and
+      // shared numbers.
+      GoRoute(
+        path: Routes.clients,
+        builder: (context, state) => BlocProvider(
+          create: (context) => ClientsCubit(
+            context.read<TrainerRepository>(),
+            context.read<Live>(),
+            meId: _meId(auth),
+          )..load(),
+          child: const TrainerHomePage(),
+        ),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (context, state) {
+              final (clients, client) =
+                  state.extra! as (ClientsCubit, ClientCard);
+              return MultiBlocProvider(
+                providers: [
+                  BlocProvider.value(value: clients),
+                  BlocProvider(
+                    create: (context) => ChatCubit(
+                      context.read<TrainerRepository>(),
+                      context.read<Live>(),
+                      linkId: client.linkId,
+                      meId: clients.meId,
+                    )..open(),
+                  ),
+                  BlocProvider(
+                    create: (context) => ClientProgressCubit(
+                      context.read<TrainerRepository>(),
+                      context.read<Live>(),
+                      linkId: client.linkId,
+                    )..load(),
+                  ),
+                ],
+                child: ClientPage(client: client, clients: clients),
+              );
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.review,

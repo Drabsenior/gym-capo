@@ -39,6 +39,7 @@ class FakeAuthRepository implements AuthRepository {
   String? lastPhone;
   String? lastPin;
   String? registeredName;
+  bool registeredAsTrainer = false;
 
   final _expired = StreamController<void>.broadcast();
 
@@ -66,8 +67,10 @@ class FakeAuthRepository implements AuthRepository {
     required String name,
     required String phone,
     required String pin,
+    bool trainer = false,
   }) {
     registeredName = name;
+    registeredAsTrainer = trainer;
     return login(phone: phone, pin: pin);
   }
 

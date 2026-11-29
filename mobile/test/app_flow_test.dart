@@ -6,6 +6,7 @@ import 'package:gym_capo/features/profile/data/profile.dart';
 
 import 'helpers/app_harness.dart';
 import 'helpers/fakes.dart';
+import 'helpers/trainer_fakes.dart';
 
 Future<void> _pumpApp(
   WidgetTester tester, {
@@ -108,6 +109,33 @@ void main() {
     expect(auth.registeredName, 'Abel');
     expect(auth.lastPhone, '+251912345678');
     expect(find.text("Hey Abel! Let's get to know you"), findsOneWidget);
+  });
+
+  testWidgets('a trainer signs up with one tap more and skips onboarding', (
+    tester,
+  ) async {
+    final auth = FakeAuthRepository(loginResult: trainerUser);
+    await _pumpApp(tester, auth: auth);
+
+    await tester.tap(find.text("Let's get started"));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('signup_name')), 'Selam');
+    await tester.tap(find.text('📋 I coach people'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('What do your clients call you?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await typeOnPad(tester, '911000001');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await typeOnPad(tester, '258036');
+    await typeOnPad(tester, '258036');
+
+    expect(auth.registeredAsTrainer, isTrue);
+    expect(find.text('Your clients'), findsOneWidget); // not the body profile
   });
 
   testWidgets('onboarding with taps only saves a profile and lands home', (
