@@ -26,6 +26,23 @@ services:
         depends_on:
             - mysql
             - redis
+    # WebSocket server for live trainer chat. Same image as the app, running
+    # Reverb instead of the web server; the phone connects on port 8080.
+    reverb:
+        image: 'sail-8.5/app'
+        command: ['php', 'artisan', 'reverb:start', '--host=0.0.0.0', '--port=8080']
+        ports:
+            - '${REVERB_FORWARD_PORT:-8080}:8080'
+        environment:
+            WWWUSER: '${WWWUSER}'
+            LARAVEL_SAIL: 1
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - sail
+        depends_on:
+            - laravel.test
+        restart: unless-stopped
     mysql:
         image: 'mysql:8.4'
         ports:

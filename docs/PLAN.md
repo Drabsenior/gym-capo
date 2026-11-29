@@ -38,7 +38,7 @@ An AI personal gym advisor that knows the user's training, food, weight, steps, 
 ## Architecture
 ```
 gym-capo/
-  backend/   Laravel API — MySQL, Redis, Horizon, Sanctum
+  backend/   Laravel API — MySQL, Redis, Horizon, Sanctum, Reverb (WebSockets)
   mobile/    Flutter app — BLoC/Cubit, go_router, dio
   evals/     AI test cases and reports
   docs/      plan, API collection
@@ -57,7 +57,7 @@ Each phase ends with something that runs.
 | 5 | Food log, body-progress photos, supplements and diet changes (no AI) | A day of meals is tracked against a safe calorie target; two body photos compare side by side |
 | 6 | Camera (Gemini free tier): equipment scanner, food photos, vision evals | A machine photo returns a how-to; a meal photo returns an editable estimate |
 | 7 | Video import, form check, weekly review (Gemini) | A shared TikTok becomes a startable workout; the weekly review reflects real changes; safety evals pass |
-| 8 | Human trainer chat (optional) | A trainer and a user can message live |
+| 8 | Human trainer chat (Reverb WebSockets, invite codes, client-chosen sharing) | A trainer and a user can message live |
 | 9 | Polish: CI, API docs, README, demo | A new developer can run it in minutes |
 
 ## Evals

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -14,7 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'phone', 'pin'])]
+#[Fillable(['name', 'phone', 'pin', 'role'])]
 #[Hidden(['pin', 'remember_token', 'calendar_token'])]
 class User extends Authenticatable
 {
@@ -26,7 +27,7 @@ class User extends Authenticatable
     protected $authPasswordName = 'pin';
 
     /** Matches the column default, so a just-created user has it too. */
-    protected $attributes = ['timezone' => 'UTC'];
+    protected $attributes = ['timezone' => 'UTC', 'role' => 'member'];
 
     /**
      * Get the attributes that should be cast.
@@ -38,6 +39,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'pin' => 'hashed',
+            'role' => Role::class,
         ];
     }
 
@@ -114,5 +116,26 @@ class User extends Authenticatable
     public function routines(): HasMany
     {
         return $this->hasMany(Routine::class);
+    }
+
+    public function isTrainer(): bool
+    {
+        return $this->role === Role::Trainer;
+    }
+
+    /**
+     * As a trainer: the people they coach (ended ones included).
+     *
+     * @return HasMany<TrainerClient, $this>
+     */
+    public function coaching(): HasMany
+    {
+        return $this->hasMany(TrainerClient::class, 'trainer_id');
+    }
+
+    /** As a member: their current trainer, if any. One at a time. */
+    public function currentTrainerLink(): ?TrainerClient
+    {
+        return TrainerClient::query()->active()->where('client_id', $this->id)->with('trainer')->first();
     }
 }

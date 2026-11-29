@@ -73,6 +73,13 @@ class AppServiceProvider extends ServiceProvider
                 ], 429)),
         ]);
 
+        // Trainer codes: few enough tries that guessing one is hopeless.
+        RateLimiter::for('trainer-code', fn (Request $request) => Limit::perHour(20)
+            ->by((string) $request->user()?->id));
+
+        RateLimiter::for('chat', fn (Request $request) => Limit::perMinute(40)
+            ->by((string) $request->user()?->id));
+
         RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)
             ->by((string) $request->input('phone').'|'.$request->ip()));
     }

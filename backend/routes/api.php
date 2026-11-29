@@ -15,9 +15,13 @@ use App\Http\Controllers\Progress\CalendarController;
 use App\Http\Controllers\Progress\MilestoneController;
 use App\Http\Controllers\Progress\StepsController;
 use App\Http\Controllers\Progress\WeighInController;
+use App\Http\Controllers\RealtimeController;
 use App\Http\Controllers\Review\WeeklyReviewController;
 use App\Http\Controllers\Routines\RoutineController;
 use App\Http\Controllers\Scan\ScanController;
+use App\Http\Controllers\Trainer\ClientController;
+use App\Http\Controllers\Trainer\MyTrainerController;
+use App\Http\Controllers\Trainer\TrainerMessageController;
 use App\Http\Controllers\Workouts\WorkoutController;
 use App\Http\Controllers\Workouts\WorkoutExerciseController;
 use App\Http\Controllers\Workouts\WorkoutSetController;
@@ -144,4 +148,24 @@ Route::middleware(['auth:sanctum', 'timezone'])->group(function () {
     Route::post('/routines/{routine}/start', [RoutineController::class, 'start']);
     Route::get('/equipment', [ScanController::class, 'catalog']);
     Route::get('/equipment/{key}', [ScanController::class, 'show'])->where('key', '[a-z_]+');
+
+    // Human trainer. A member connects with the trainer's code and picks
+    // what to share; the trainer sees only that. Live updates go over
+    // Reverb (routes/channels.php); these endpoints are the source of truth.
+    Route::middleware('role:member')->prefix('trainer')->group(function () {
+        Route::get('/', [MyTrainerController::class, 'show']);
+        Route::post('/lookup', [MyTrainerController::class, 'lookup'])->middleware('throttle:trainer-code');
+        Route::post('/', [MyTrainerController::class, 'store'])->middleware('throttle:trainer-code');
+        Route::patch('/sharing', [MyTrainerController::class, 'sharing']);
+        Route::delete('/', [MyTrainerController::class, 'destroy']);
+    });
+    Route::middleware('role:trainer')->group(function () {
+        Route::get('/clients', [ClientController::class, 'index']);
+        Route::get('/clients/{link}/progress', [ClientController::class, 'progress']);
+        Route::post('/trainer-code/reset', [ClientController::class, 'resetCode']);
+    });
+    Route::get('/realtime', RealtimeController::class);
+    Route::get('/coaching/{link}/messages', [TrainerMessageController::class, 'index']);
+    Route::post('/coaching/{link}/messages', [TrainerMessageController::class, 'store'])->middleware('throttle:chat');
+    Route::post('/coaching/{link}/read', [TrainerMessageController::class, 'read']);
 });

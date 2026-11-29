@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Trainer\TrainerCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -27,11 +29,16 @@ class AuthController extends Controller
         // input (say, "is_admin": true) never reaches the model.
         $data = $request->validated();
 
+        $role = Role::tryFrom($data['role'] ?? '') ?? Role::Member;
         $user = User::create([
             'name' => $data['name'],
             'phone' => $data['phone'],
             'pin' => $data['pin'], // the 'hashed' cast hashes it
+            'role' => $role,
         ]);
+        if ($role === Role::Trainer) {
+            $user->forceFill(['trainer_code' => TrainerCode::generate()])->save();
+        }
 
         return $this->withToken($user, $data['device_name'])
             ->response()
