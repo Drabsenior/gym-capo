@@ -89,6 +89,14 @@ class FakeNotifier implements Notifier {
 
   @override
   Future<void> cancelDailyPlanReminder() async => dailyReminders = 0;
+
+  var weeklyReminders = 0;
+
+  @override
+  Future<void> scheduleWeeklyReviewReminder() async => weeklyReminders++;
+
+  @override
+  Future<void> cancelWeeklyReviewReminder() async => weeklyReminders = 0;
 }
 
 class FakeExerciseRepository implements ExerciseRepository {

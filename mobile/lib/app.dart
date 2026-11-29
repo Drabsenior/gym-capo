@@ -20,6 +20,9 @@ import 'features/progress/data/milestone_feed.dart';
 import 'features/progress/data/phone_health.dart';
 import 'features/progress/data/progress_repository.dart';
 import 'features/progress/ui/celebration_host.dart';
+import 'features/form_check/data/form_check.dart';
+import 'features/review/data/review_repository.dart';
+import 'features/routines/data/routine_repository.dart';
 import 'features/scan/data/scan_repository.dart';
 import 'features/workout/data/workout_repository.dart';
 import 'features/workout/logic/active_workout_cubit.dart';
@@ -38,10 +41,14 @@ class GymCapoApp extends StatefulWidget {
     required this.foodRepository,
     required this.bodyRepository,
     required this.scanRepository,
+    required this.routineRepository,
+    required this.reviewRepository,
+    required this.formCheckRepository,
     required this.milestoneFeed,
     required this.notifier,
     this.phoneHealth = const NoPhoneHealth(),
     this.photoSource,
+    this.videoSource,
     this.clock = const SystemClock(),
   });
 
@@ -56,9 +63,15 @@ class GymCapoApp extends StatefulWidget {
   final FoodRepository foodRepository;
   final BodyRepository bodyRepository;
   final ScanRepository scanRepository;
+  final RoutineRepository routineRepository;
+  final ReviewRepository reviewRepository;
+  final FormCheckRepository formCheckRepository;
 
   /// Camera and photo library; the real one unless a test hands in a fake.
   final PhotoSource? photoSource;
+
+  /// Camera and library for videos; the real one unless a test hands in a fake.
+  final VideoSource? videoSource;
   final MilestoneFeed milestoneFeed;
   final PhoneHealth phoneHealth;
   final Notifier notifier;
@@ -101,12 +114,14 @@ class _GymCapoAppState extends State<GymCapoApp> {
       case AuthAuthenticated(:final user) when user.hasProfile:
         _workout.load();
         widget.notifier.scheduleDailyPlanReminder();
+        widget.notifier.scheduleWeeklyReviewReminder();
       case AuthUnauthenticated():
         _rest.skip();
         _workout.reset();
         _coach.reset();
         widget.bodyRepository.clearCache();
         widget.notifier.cancelDailyPlanReminder();
+        widget.notifier.cancelWeeklyReviewReminder();
       default:
         break;
     }
@@ -126,6 +141,12 @@ class _GymCapoAppState extends State<GymCapoApp> {
         RepositoryProvider.value(value: widget.foodRepository),
         RepositoryProvider.value(value: widget.bodyRepository),
         RepositoryProvider.value(value: widget.scanRepository),
+        RepositoryProvider.value(value: widget.routineRepository),
+        RepositoryProvider.value(value: widget.reviewRepository),
+        RepositoryProvider.value(value: widget.formCheckRepository),
+        RepositoryProvider<VideoSource>.value(
+          value: widget.videoSource ?? DeviceVideoSource(),
+        ),
         RepositoryProvider<PhotoSource>.value(
           value: widget.photoSource ?? DevicePhotoSource(),
         ),

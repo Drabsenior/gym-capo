@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../exercises/data/exercise.dart';
+import '../../routines/data/routine.dart';
 
 enum Difficulty {
   easy('easy', 'Easy', '😌', "Could've done this all day."),
@@ -161,10 +162,14 @@ class Workout extends Equatable {
     this.finishedAt,
     this.summary = const WorkoutSummary(),
     this.entries = const [],
+    this.plan,
   });
 
   final int id;
   final String? name;
+
+  /// The routine it was started from: what's still to do.
+  final WorkoutPlan? plan;
   final DateTime startedAt;
   final DateTime? finishedAt;
   final WorkoutSummary summary;
@@ -181,7 +186,14 @@ class Workout extends Equatable {
     finishedAt: finishedAt,
     summary: summary,
     entries: entries,
+    plan: plan,
   );
+
+  /// Planned exercises not added yet, in plan order.
+  List<PlannedExercise> get upNext => [
+    for (final p in plan?.exercises ?? const <PlannedExercise>[])
+      if (!entries.any((e) => e.exercise.id == p.exercise.id)) p,
+  ];
 
   Workout replaceEntry(WorkoutEntry entry) =>
       withEntries([for (final e in entries) e.id == entry.id ? entry : e]);
@@ -196,6 +208,9 @@ class Workout extends Equatable {
         .cast<Map<String, dynamic>>()
         .map(WorkoutEntry.fromJson)
         .toList(),
+    plan: json['routine'] == null
+        ? null
+        : WorkoutPlan.fromJson(json['routine'] as Map<String, dynamic>),
   );
 
   @override
@@ -206,6 +221,7 @@ class Workout extends Equatable {
     finishedAt,
     summary,
     entries,
+    plan,
   ];
 }
 

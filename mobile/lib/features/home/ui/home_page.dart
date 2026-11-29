@@ -99,6 +99,19 @@ class HomePage extends StatelessWidget {
                 const SizedBox(height: 16),
                 _WeekCard(days: profile.trainingDays, today: now.weekday),
                 const SizedBox(height: 16),
+                Card(
+                  child: ListTile(
+                    key: const Key('home_review_card'),
+                    leading: const Text('📊', style: TextStyle(fontSize: 28)),
+                    title: const Text('Your week in review'),
+                    subtitle: const Text(
+                      'Workouts, weight, food and steps, in one look',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push(Routes.review),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 GridView(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),

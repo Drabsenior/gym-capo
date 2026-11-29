@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/format/format.dart';
+import '../../../core/routing/app_router.dart';
 import '../../workout/data/workout.dart';
 import '../data/exercise.dart';
 import '../data/exercise_repository.dart';
@@ -60,6 +62,14 @@ class _ExerciseDetailPageState extends State<ExerciseDetailPage> {
                   Chip(label: Text('${exercise.emoji} ${exercise.category}')),
                   for (final e in exercise.equipment) Chip(label: Text(e)),
                 ],
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                key: const Key('form_check'),
+                onPressed: () =>
+                    context.push(Routes.formCheck, extra: exercise),
+                icon: const Icon(Icons.videocam_rounded),
+                label: const Text('Check my form'),
               ),
               if (suggestion != null) ...[
                 const SizedBox(height: 16),

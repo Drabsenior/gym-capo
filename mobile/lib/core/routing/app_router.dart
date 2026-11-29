@@ -45,6 +45,17 @@ import '../../features/progress/data/phone_health.dart';
 import '../../features/progress/data/progress_repository.dart';
 import '../../features/progress/logic/progress_cubits.dart';
 import '../../features/progress/ui/progress_page.dart';
+import '../../features/exercises/data/exercise.dart';
+import '../../features/form_check/data/form_check.dart';
+import '../../features/form_check/logic/form_check_cubit.dart';
+import '../../features/form_check/ui/form_check_page.dart';
+import '../../features/review/data/review_repository.dart';
+import '../../features/review/logic/review_cubit.dart';
+import '../../features/review/ui/review_page.dart';
+import '../../features/routines/data/routine_repository.dart';
+import '../../features/routines/logic/import_cubit.dart';
+import '../../features/routines/logic/routines_cubit.dart';
+import '../../features/routines/ui/import_page.dart';
 import '../../features/scan/data/scan_repository.dart';
 import '../../features/scan/logic/equipment_scan_cubit.dart';
 import '../../features/scan/logic/meal_scan_cubit.dart';
@@ -75,6 +86,9 @@ abstract final class Routes {
   static const lifestyle = '/lifestyle';
   static const scanEquipment = '/scan/equipment';
   static const scanMeal = '/scan/meal';
+  static const importWorkout = '/import';
+  static const review = '/review';
+  static const formCheck = '/form-check';
 }
 
 /// Where the user should be, given who they are and where they're going.
@@ -180,7 +194,11 @@ GoRouter createRouter(AuthCubit auth) {
             routes: [
               GoRoute(
                 path: Routes.train,
-                builder: (context, state) => const TrainPage(),
+                builder: (context, state) => BlocProvider(
+                  create: (context) =>
+                      RoutinesCubit(context.read<RoutineRepository>())..load(),
+                  child: const TrainPage(),
+                ),
               ),
             ],
           ),
@@ -284,6 +302,33 @@ GoRouter createRouter(AuthCubit auth) {
           create: (context) =>
               LifestyleCubit(context.read<BodyRepository>())..load(),
           child: const LifestylePage(),
+        ),
+      ),
+      // A shared workout video → a routine. "extra" may carry the link.
+      GoRoute(
+        path: Routes.importWorkout,
+        builder: (context, state) => BlocProvider(
+          create: (context) => ImportCubit(context.read<RoutineRepository>()),
+          child: ImportPage(initialUrl: state.extra as String?),
+        ),
+      ),
+      GoRoute(
+        path: Routes.review,
+        builder: (context, state) => BlocProvider(
+          create: (context) =>
+              ReviewCubit(context.read<ReviewRepository>())..load(),
+          child: const ReviewPage(),
+        ),
+      ),
+      // The exercise travels as "extra".
+      GoRoute(
+        path: Routes.formCheck,
+        builder: (context, state) => BlocProvider(
+          create: (context) => FormCheckCubit(
+            context.read<FormCheckRepository>(),
+            state.extra! as Exercise,
+          ),
+          child: const FormCheckPage(),
         ),
       ),
       // The camera. The photo's path (and, for a meal, where the food

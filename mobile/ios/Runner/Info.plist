@@ -8,6 +8,8 @@
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take body-progress photos. They stay private to you and are never shown to the AI.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Videos you record for a form check include sound. Only the picture is reviewed.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pick body-progress photos from your library. They stay private to you.</string>
 	<key>NSHealthShareUsageDescription</key>

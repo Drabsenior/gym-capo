@@ -26,6 +26,11 @@ abstract interface class Notifier {
   Future<void> scheduleDailyPlanReminder({int hour = 7, int minute = 30});
 
   Future<void> cancelDailyPlanReminder();
+
+  /// Mondays at 8: "your week in review is ready".
+  Future<void> scheduleWeeklyReviewReminder();
+
+  Future<void> cancelWeeklyReviewReminder();
 }
 
 /// Schedules local notifications with the OS. Once scheduled, the OS fires
@@ -37,6 +42,7 @@ class LocalNotifier implements Notifier {
   final _plugin = FlutterLocalNotificationsPlugin();
   static const _id = 7;
   static const _planId = 8;
+  static const _reviewId = 9;
   var _milestoneId = 1000;
   static const _lines = [
     'Rest is over. The barbell is getting lonely.',
@@ -174,6 +180,29 @@ class LocalNotifier implements Notifier {
   @override
   Future<void> cancelDailyPlanReminder() =>
       _guard(() => _plugin.cancel(id: _planId));
+
+  @override
+  Future<void> scheduleWeeklyReviewReminder() => _guard(() async {
+    final now = tz.TZDateTime.now(tz.local);
+    var at = tz.TZDateTime(tz.local, now.year, now.month, now.day, 8);
+    // The next Monday at 8 (today, if it's Monday before 8).
+    while (at.weekday != DateTime.monday || !at.isAfter(now)) {
+      at = at.add(const Duration(days: 1));
+    }
+    await _plugin.zonedSchedule(
+      id: _reviewId,
+      scheduledDate: at,
+      notificationDetails: _planDetails,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      title: 'Your week in review 📊',
+      body: 'Workouts, weight, food and steps, in one look.',
+    );
+  });
+
+  @override
+  Future<void> cancelWeeklyReviewReminder() =>
+      _guard(() => _plugin.cancel(id: _reviewId));
 
   Future<void> _guard(Future<void> Function() action) async {
     try {
