@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/account/ui/account_page.dart';
 import '../../features/auth/data/auth_repository.dart';
 import '../../features/auth/logic/auth_cubit.dart';
 import '../../features/auth/logic/auth_form_cubit.dart';
@@ -101,6 +102,7 @@ abstract final class Routes {
   static const importWorkout = '/import';
   static const review = '/review';
   static const formCheck = '/form-check';
+  static const account = '/account';
   static const trainerConnect = '/trainer/connect';
   static const trainerChat = '/trainer/chat';
   static const clients = '/clients';
@@ -125,7 +127,9 @@ String? authRedirect(AuthState auth, String location) {
       return open.contains(location) ? null : Routes.welcome;
 
     case AuthAuthenticated(:final user):
-      if (location == Routes.status) return null;
+      if (location == Routes.status || location == Routes.account) {
+        return null;
+      }
       // Trainers have their own corner of the app and no body profile.
       if (user.isTrainer) {
         return location.startsWith(Routes.clients) ? null : Routes.clients;
@@ -421,6 +425,10 @@ GoRouter createRouter(AuthCubit auth) {
             },
           ),
         ],
+      ),
+      GoRoute(
+        path: Routes.account,
+        builder: (context, state) => const AccountPage(),
       ),
       GoRoute(
         path: Routes.review,

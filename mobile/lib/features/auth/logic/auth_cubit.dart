@@ -45,6 +45,12 @@ class AuthCubit extends Cubit<AuthState> {
     emit(const AuthUnauthenticated());
   }
 
+  /// After deleting the account: no server call (the token is gone too).
+  Future<void> accountDeleted() async {
+    await _repository.forget();
+    emit(const AuthUnauthenticated());
+  }
+
   @override
   Future<void> close() {
     _expiredSubscription.cancel();

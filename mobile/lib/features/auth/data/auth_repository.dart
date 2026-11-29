@@ -69,6 +69,9 @@ class AuthRepository {
     }
   }
 
+  /// The account is gone on the server: forget it here too, quietly.
+  Future<void> forget() => _session.clear();
+
   /// Called by the HTTP interceptor when any request gets a 401.
   Future<void> handleUnauthorized() async {
     await _session.clear();

@@ -77,9 +77,10 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Server status',
-                      icon: const Icon(Icons.dns_outlined),
-                      onPressed: () => context.push(Routes.status),
+                      key: const Key('your_data'),
+                      tooltip: 'Your data',
+                      icon: const Icon(Icons.shield_outlined),
+                      onPressed: () => context.push(Routes.account),
                     ),
                     IconButton(
                       tooltip: 'Sign out',

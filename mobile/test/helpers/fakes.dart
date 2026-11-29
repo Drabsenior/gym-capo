@@ -80,6 +80,11 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<void> handleUnauthorized() async => expireSession();
 
+  int forgotten = 0;
+
+  @override
+  Future<void> forget() async => forgotten++;
+
   @override
   Future<void> cacheUser(User user) async => cached = user;
 }

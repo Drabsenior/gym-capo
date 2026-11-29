@@ -1,17 +1,12 @@
-# gym_capo
+# Gym Capo · mobile
 
-Gym Capo — AI personal gym advisor
+The Flutter app. See the [main README](../README.md) for setup and the demo accounts.
 
-## Getting Started
+```bash
+flutter run                                   # against http://localhost:8000/api
+flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api   # a real phone
+flutter test                                  # widget and logic tests
+flutter test integration_test/<file> -d <simulator>   # end to end against the running API
+```
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+`lib/features/<feature>/` holds each feature's `data/` (models and repositories), `logic/` (Cubits) and `ui/`. Shared pieces are in `lib/core/`: the HTTP client, routing, theme, the realtime connection (`core/realtime/live.dart`) and widgets like the PIN pad and ruler picker.

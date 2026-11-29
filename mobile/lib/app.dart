@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/notifications/notifier.dart';
+import 'features/account/data/account_repository.dart';
 import 'core/realtime/live.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/app_theme.dart';
@@ -47,6 +48,8 @@ class GymCapoApp extends StatefulWidget {
     required this.reviewRepository,
     required this.formCheckRepository,
     required this.trainerRepository,
+    required this.accountRepository,
+    this.fileSharer = const SystemFileSharer(),
     required this.live,
     required this.milestoneFeed,
     required this.notifier,
@@ -71,6 +74,10 @@ class GymCapoApp extends StatefulWidget {
   final ReviewRepository reviewRepository;
   final FormCheckRepository formCheckRepository;
   final TrainerRepository trainerRepository;
+  final AccountRepository accountRepository;
+
+  /// The share sheet for the export; a fake in tests.
+  final FileSharer fileSharer;
 
   /// Live updates (trainer chat); a fake in widget tests.
   final Live live;
@@ -154,6 +161,8 @@ class _GymCapoAppState extends State<GymCapoApp> {
         RepositoryProvider.value(value: widget.reviewRepository),
         RepositoryProvider.value(value: widget.formCheckRepository),
         RepositoryProvider.value(value: widget.trainerRepository),
+        RepositoryProvider.value(value: widget.accountRepository),
+        RepositoryProvider<FileSharer>.value(value: widget.fileSharer),
         RepositoryProvider<Live>.value(value: widget.live),
         RepositoryProvider<VideoSource>.value(
           value: widget.videoSource ?? DeviceVideoSource(),

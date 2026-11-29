@@ -25,9 +25,11 @@ class TrainerHomePage extends StatelessWidget {
           PopupMenuButton<String>(
             onSelected: (v) => switch (v) {
               'status' => context.push(Routes.status),
+              'data' => context.push(Routes.account),
               _ => context.read<AuthCubit>().logout(),
             },
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'data', child: Text('Your data')),
               PopupMenuItem(value: 'status', child: Text('Server status')),
               PopupMenuItem(
                 key: Key('trainer_sign_out'),

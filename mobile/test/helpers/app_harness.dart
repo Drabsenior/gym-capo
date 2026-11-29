@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gym_capo/app.dart';
 import 'package:gym_capo/features/health_check/data/health_status.dart';
 
+import 'account_fakes.dart';
 import 'body_fakes.dart';
 import 'coach_fakes.dart';
 import 'fakes.dart';
@@ -32,6 +33,8 @@ Future<void> pumpGymCapo(
   FakeVideoSource? videos,
   FakeTrainerRepository? trainer,
   FakeLive? live,
+  FakeAccountRepository? account,
+  FakeFileSharer? sharer,
   FakeNotifier? notifier,
   ManualClock? clock,
 }) async {
@@ -60,6 +63,8 @@ Future<void> pumpGymCapo(
       formCheckRepository: formCheck ?? FakeFormCheckRepository(),
       trainerRepository: trainer ?? FakeTrainerRepository(),
       live: live ?? FakeLive(),
+      accountRepository: account ?? FakeAccountRepository(),
+      fileSharer: sharer ?? FakeFileSharer(),
       videoSource: videos ?? FakeVideoSource(),
       photoSource: photos ?? FakePhotoSource(),
       milestoneFeed: repo.feed,
