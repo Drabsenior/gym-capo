@@ -1,0 +1,1911 @@
+openapi: 3.0.3
+info:
+  title: 'Gym Capo API'
+  description: 'The API behind the Gym Capo app: workouts, trackers, food, an AI coach that reads your data, the camera, and live chat with a human trainer.'
+  version: 1.0.0
+servers:
+  -
+    url: 'http://localhost:8000'
+tags:
+  -
+    name: Auth
+    description: ''
+  -
+    name: Account
+    description: "\nYour data, all of it: take a copy, or delete it for good."
+  -
+    name: Exercises
+    description: ''
+  -
+    name: Workouts
+    description: ''
+  -
+    name: Routines
+    description: "\nSaved workout plans (usually imported from a video), and starting one."
+  -
+    name: Progress
+    description: ''
+  -
+    name: 'Food, body & lifestyle'
+    description: "\nSupplements and diet changes, each with when it started and stopped."
+  -
+    name: 'AI coach'
+    description: ''
+  -
+    name: 'Weekly review'
+    description: ''
+  -
+    name: Camera
+    description: "\nThe camera features. Scan photos are cleaned (EXIF stripped, shrunk),\nsent to the vision model, and then thrown away: nothing is stored."
+  -
+    name: 'Workout import'
+    description: "\nA shared video → a draft routine (not saved until the user says so)."
+  -
+    name: 'Form check'
+    description: "\nA video of the user's own set → technique feedback. Not stored anywhere."
+  -
+    name: Trainer
+    description: "\nThe member's side: find a trainer by code, connect, choose what to share, end it."
+  -
+    name: System
+    description: "\nGET /api/health — is the API up, and can it reach what it depends on?"
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Get a token from <code>POST /api/auth/login</code> (phone + PIN).'
+security:
+  -
+    default: []
+paths:
+  /api/auth/register:
+    post:
+      summary: 'Sign up'
+      operationId: signUp
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                phone:
+                  type: string
+                  description: 'Must match the regex /^\+[1-9]\d{7,14}$/.'
+                  example: '+36425593142326'
+                pin:
+                  type: string
+                  description: ''
+                  example: architecto
+                role:
+                  type: string
+                  description: ''
+                  example: trainer
+                  enum:
+                    - member
+                    - trainer
+                device_name:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: 'n'
+              required:
+                - name
+                - phone
+                - pin
+                - device_name
+      security: []
+  /api/auth/login:
+    post:
+      summary: 'Log in'
+      operationId: logIn
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone:
+                  type: string
+                  description: 'Must match the regex /^\+[1-9]\d{7,14}$/.'
+                  example: '+36425593142326'
+                pin:
+                  type: string
+                  description: 'Must be 6 digits.'
+                  example: '569775'
+                device_name:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: 'n'
+              required:
+                - phone
+                - pin
+                - device_name
+      security: []
+  /api/auth/logout:
+    post:
+      summary: 'Log out (this device)'
+      operationId: logOutthisDevice
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Auth
+  /api/me:
+    get:
+      summary: 'Who am I'
+      operationId: whoAmI
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Account
+    delete:
+      summary: 'Delete my account'
+      operationId: deleteMyAccount
+      description: "Deletes the account and everything in it, now and for good: workouts,\ntrackers, food, photos, chats (the trainer's copy too). Needs the PIN,\nso a phone left unlocked can't do it."
+      parameters: []
+      responses: {}
+      tags:
+        - Account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin:
+                  type: string
+                  description: "The account's 6-digit PIN."
+                  example: '258036'
+              required:
+                - pin
+  /api/me/export:
+    get:
+      summary: 'Export everything'
+      operationId: exportEverything
+      description: "A zip with one JSON file per kind of data and the body photos as\nplain JPEGs."
+      parameters: []
+      responses:
+        200:
+          description: 'A zip file'
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: binary
+      tags:
+        - Account
+  /api/me/profile:
+    put:
+      summary: 'Save the profile'
+      operationId: saveTheProfile
+      description: "PUT replaces the whole profile, so onboarding and later edits use the\nsame endpoint. Responds 201 the first time, 200 after that."
+      parameters: []
+      responses: {}
+      tags:
+        - Account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sex:
+                  type: string
+                  description: ''
+                  example: male
+                  enum:
+                    - male
+                    - female
+                birth_date:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2010-11-29</code>. Must be a date after <code>1926-11-29</code>.'
+                  example: '1964-11-16'
+                height_cm:
+                  type: number
+                  description: 'Must be between 100 and 250.'
+                  example: 100
+                start_weight_kg:
+                  type: number
+                  description: 'Must be between 30 and 300.'
+                  example: 31
+                target_weight_kg:
+                  type: number
+                  description: 'Must be between 30 and 300.'
+                  example: 30
+                  nullable: true
+                goal:
+                  type: string
+                  description: ''
+                  example: get_stronger
+                  enum:
+                    - lose_fat
+                    - build_muscle
+                    - get_stronger
+                    - stay_fit
+                experience:
+                  type: string
+                  description: ''
+                  example: beginner
+                  enum:
+                    - beginner
+                    - intermediate
+                    - advanced
+                training_days:
+                  type: array
+                  description: 'Must be between 1 and 7.'
+                  example:
+                    - 1
+                  items:
+                    type: integer
+              required:
+                - sex
+                - birth_date
+                - height_cm
+                - start_weight_kg
+                - goal
+                - experience
+  /api/exercises:
+    get:
+      summary: 'Search the exercise library'
+      operationId: searchTheExerciseLibrary
+      description: 'GET /exercises?search=bench&category=Chest'
+      parameters: []
+      responses: {}
+      tags:
+        - Exercises
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                search:
+                  type: string
+                  description: 'Must not be greater than 60 characters.'
+                  example: b
+                  nullable: true
+                category:
+                  type: string
+                  description: 'Must not be greater than 32 characters.'
+                  example: 'n'
+                  nullable: true
+  /api/exercises/categories:
+    get:
+      summary: 'Exercise categories'
+      operationId: exerciseCategories
+      description: 'The category chips in the app come from the data, not a hardcoded list.'
+      parameters: []
+      responses: {}
+      tags:
+        - Exercises
+  '/api/exercises/{exercise_id}':
+    get:
+      summary: 'One exercise'
+      operationId: oneExercise
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Exercises
+    parameters:
+      -
+        in: path
+        name: exercise_id
+        description: 'The ID of the exercise.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/exercises/{exercise_id}/suggestion':
+    get:
+      summary: 'Next-set suggestion'
+      operationId: nextSetSuggestion
+      description: "What the user did last time and what to aim for now.\nGET /exercises/{exercise}/suggestion"
+      parameters: []
+      responses: {}
+      tags:
+        - Exercises
+    parameters:
+      -
+        in: path
+        name: exercise_id
+        description: 'The ID of the exercise.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  /api/workouts:
+    get:
+      summary: 'Workout history'
+      operationId: workoutHistory
+      description: 'History, newest first.'
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+    post:
+      summary: 'Start a workout'
+      operationId: startAWorkout
+      description: "Start a workout. If one is already running, return that one instead of\nmaking a second: a retried request (bad gym Wi-Fi) is harmless."
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 60 characters.'
+                  example: b
+                  nullable: true
+  /api/workouts/active:
+    get:
+      summary: 'The workout in progress'
+      operationId: theWorkoutInProgress
+      description: '204 when there is none.'
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+  '/api/workouts/{workout_id}':
+    get:
+      summary: 'One workout'
+      operationId: oneWorkout
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+    delete:
+      summary: 'Discard a workout'
+      operationId: discardAWorkout
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+    parameters:
+      -
+        in: path
+        name: workout_id
+        description: 'The ID of the workout.'
+        example: 49
+        required: true
+        schema:
+          type: integer
+  '/api/workouts/{workout_id}/finish':
+    post:
+      summary: 'Finish a workout'
+      operationId: finishAWorkout
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+    parameters:
+      -
+        in: path
+        name: workout_id
+        description: 'The ID of the workout.'
+        example: 49
+        required: true
+        schema:
+          type: integer
+  '/api/workouts/{workout_id}/exercises':
+    post:
+      summary: 'Add an exercise'
+      operationId: addAnExercise
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                exercise_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                equipment_note:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: 'n'
+                  nullable: true
+                variation:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: g
+                  nullable: true
+              required:
+                - exercise_id
+    parameters:
+      -
+        in: path
+        name: workout_id
+        description: 'The ID of the workout.'
+        example: 49
+        required: true
+        schema:
+          type: integer
+  '/api/workouts/{workout_id}/exercises/{workoutExercise_id}':
+    patch:
+      summary: 'Update an exercise (machine, variation, difficulty)'
+      operationId: updateAnExercisemachineVariationDifficulty
+      description: 'Rating the difficulty marks the exercise as done.'
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                difficulty:
+                  type: string
+                  description: ''
+                  example: moderate
+                  enum:
+                    - easy
+                    - moderate
+                    - hard
+                    - very_hard
+                  nullable: true
+                equipment_note:
+                  type: string
+                  description: 'Must not be greater than 100 characters.'
+                  example: b
+                  nullable: true
+                variation:
+                  type: string
+                  description: 'Must not be greater than 50 characters.'
+                  example: 'n'
+                  nullable: true
+    delete:
+      summary: 'Remove an exercise'
+      operationId: removeAnExercise
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+    parameters:
+      -
+        in: path
+        name: workout_id
+        description: 'The ID of the workout.'
+        example: 49
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: workoutExercise_id
+        description: 'The ID of the workoutExercise.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/workouts/{workout_id}/exercises/{workoutExercise_id}/sets':
+    post:
+      summary: 'Log a set'
+      operationId: logASet
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weight_kg:
+                  type: number
+                  description: 'Must be between 0 and 500.'
+                  example: 1
+                reps:
+                  type: integer
+                  description: 'Must be between 1 and 100.'
+                  example: 2
+                is_warmup:
+                  type: boolean
+                  description: ''
+                  example: true
+                rest_seconds:
+                  type: integer
+                  description: 'Must be between 0 and 900.'
+                  example: 0
+                  nullable: true
+              required:
+                - weight_kg
+                - reps
+    parameters:
+      -
+        in: path
+        name: workout_id
+        description: 'The ID of the workout.'
+        example: 49
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: workoutExercise_id
+        description: 'The ID of the workoutExercise.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+  '/api/workouts/{workout_id}/exercises/{workoutExercise_id}/sets/{set_id}':
+    patch:
+      summary: 'Edit a set'
+      operationId: editASet
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weight_kg:
+                  type: number
+                  description: 'Must be between 0 and 500.'
+                  example: 1
+                reps:
+                  type: integer
+                  description: 'Must be between 1 and 100.'
+                  example: 2
+                is_warmup:
+                  type: boolean
+                  description: ''
+                  example: true
+                rest_seconds:
+                  type: integer
+                  description: 'Must be between 0 and 900.'
+                  example: 0
+                  nullable: true
+    delete:
+      summary: 'Delete a set'
+      operationId: deleteASet
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Workouts
+    parameters:
+      -
+        in: path
+        name: workout_id
+        description: 'The ID of the workout.'
+        example: 49
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: workoutExercise_id
+        description: 'The ID of the workoutExercise.'
+        example: 1
+        required: true
+        schema:
+          type: integer
+      -
+        in: path
+        name: set_id
+        description: 'The ID of the set.'
+        example: 289
+        required: true
+        schema:
+          type: integer
+  /api/routines:
+    get:
+      summary: 'Saved routines'
+      operationId: savedRoutines
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Routines
+    post:
+      summary: 'Save a routine'
+      operationId: saveARoutine
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Routines
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 80 characters.'
+                  example: b
+                source:
+                  type: string
+                  description: ''
+                  example: architecto
+                source_url:
+                  type: string
+                  description: 'Must be a valid URL. Must not be greater than 500 characters.'
+                  example: 'http://bailey.com/'
+                  nullable: true
+                source_author:
+                  type: string
+                  description: 'Must not be greater than 120 characters.'
+                  example: m
+                  nullable: true
+                notes:
+                  type: string
+                  description: 'Must not be greater than 500 characters.'
+                  example: i
+                  nullable: true
+                exercises:
+                  type: array
+                  description: 'Must have at least 1 items. Must not have more than 20 items.'
+                  example:
+                    - []
+                  items:
+                    type: object
+                    properties:
+                      exercise_id:
+                        type: integer
+                        description: 'Must match an existing stored value.'
+                        example: 16
+                      sets:
+                        type: integer
+                        description: 'Must be between 1 and 10.'
+                        example: 2
+                      reps:
+                        type: string
+                        description: 'Must match the regex /^(\d{1,3}(-\d{1,3})?.'
+                        example: ''
+                      rest_seconds:
+                        type: integer
+                        description: 'Must be between 0 and 600.'
+                        example: 1
+                        nullable: true
+                      note:
+                        type: string
+                        description: 'Must not be greater than 160 characters.'
+                        example: m
+                        nullable: true
+                    required:
+                      - exercise_id
+                      - sets
+                      - reps
+              required:
+                - name
+                - source
+                - exercises
+  '/api/routines/{routine_id}':
+    delete:
+      summary: 'Delete a routine'
+      operationId: deleteARoutine
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Routines
+    parameters:
+      -
+        in: path
+        name: routine_id
+        description: 'The ID of the routine.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/routines/{routine_id}/start':
+    post:
+      summary: 'Start a routine'
+      operationId: startARoutine
+      description: 'Starts a workout from the routine; its exercises become "up next" in the app.'
+      parameters: []
+      responses: {}
+      tags:
+        - Routines
+    parameters:
+      -
+        in: path
+        name: routine_id
+        description: 'The ID of the routine.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/calendar/feed/{token}.ics':
+    get:
+      summary: 'Calendar feed (iCal)'
+      operationId: calendarFeediCal
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+      security: []
+    parameters:
+      -
+        in: path
+        name: token
+        description: ''
+        example: LG4QbddZ1ySN2uuMQeICeDI7xc8ZgO7KvMWYPh34
+        required: true
+        schema:
+          type: string
+  /api/weigh-ins:
+    get:
+      summary: 'Weight history and trend'
+      operationId: weightHistoryAndTrend
+      description: 'Weigh-ins for the chart (with the trend line) and the numbers under it.'
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+  /api/weigh-ins/sync:
+    post:
+      summary: 'Sync weigh-ins from the phone'
+      operationId: syncWeighInsFromThePhone
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entries:
+                  type: array
+                  description: 'Must not have more than 400 items.'
+                  example: null
+                  items:
+                    type: object
+                    properties:
+                      date:
+                        type: string
+                        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-29</code>. Must be a date after or equal to <code>2024-11-29</code>.'
+                        example: '2050-12-23'
+                      value:
+                        type: number
+                        description: 'Must be between 30 and 300.'
+                        example: 31
+                    required:
+                      - date
+                      - value
+  '/api/weigh-ins/{date}':
+    put:
+      summary: 'Log a weigh-in'
+      operationId: logAWeighIn
+      description: 'PUT /weigh-ins/{date}: one weight per day, so logging twice replaces it.'
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-29</code>. Must be a date after or equal to <code>2024-11-29</code>.'
+                  example: '2050-12-23'
+                weight_kg:
+                  type: number
+                  description: 'Must be between 30 and 300.'
+                  example: 31
+              required:
+                - date
+                - weight_kg
+    delete:
+      summary: 'Delete a weigh-in'
+      operationId: deleteAWeighIn
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+    parameters:
+      -
+        in: path
+        name: date
+        description: ''
+        example: '4255-93-14'
+        required: true
+        schema:
+          type: string
+  /api/steps:
+    get:
+      summary: 'Steps history'
+      operationId: stepsHistory
+      description: 'Every day in the range, oldest first. Days with no data have steps: null.'
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+  /api/steps/sync:
+    post:
+      summary: 'Sync steps from the phone'
+      operationId: syncStepsFromThePhone
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entries:
+                  type: array
+                  description: 'Must not have more than 400 items.'
+                  example: null
+                  items:
+                    type: object
+                    properties:
+                      date:
+                        type: string
+                        description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-29</code>. Must be a date after or equal to <code>2024-11-29</code>.'
+                        example: '2050-12-23'
+                      value:
+                        type: integer
+                        description: 'Must be between 0 and 100000.'
+                        example: 1
+                    required:
+                      - date
+                      - value
+  /api/steps/goal:
+    put:
+      summary: 'Set the step goal'
+      operationId: setTheStepGoal
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                daily_step_goal:
+                  type: integer
+                  description: 'Must be between 1000 and 50000.'
+                  example: 1001
+              required:
+                - daily_step_goal
+  '/api/steps/{date}':
+    put:
+      summary: 'Log steps for a day'
+      operationId: logStepsForADay
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-29</code>. Must be a date after or equal to <code>2024-11-29</code>.'
+                  example: '2050-12-23'
+                steps:
+                  type: integer
+                  description: 'Must be between 0 and 100000.'
+                  example: 1
+              required:
+                - date
+                - steps
+    parameters:
+      -
+        in: path
+        name: date
+        description: ''
+        example: '4255-93-14'
+        required: true
+        schema:
+          type: string
+  /api/milestones:
+    get:
+      summary: Milestones
+      operationId: milestones
+      description: 'Open milestones first (oldest first), then the ones reached (newest first).'
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+    post:
+      summary: 'Create a milestone'
+      operationId: createAMilestone
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                type:
+                  type: string
+                  description: ''
+                  example: step_day
+                  enum:
+                    - body_weight
+                    - lift
+                    - workouts
+                    - step_day
+                exercise_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                target:
+                  type: number
+                  description: 'Must be at least 0.'
+                  example: 39
+              required:
+                - type
+                - target
+  '/api/milestones/{milestone_id}':
+    delete:
+      summary: 'Delete a milestone'
+      operationId: deleteAMilestone
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+    parameters:
+      -
+        in: path
+        name: milestone_id
+        description: 'The ID of the milestone.'
+        example: 21
+        required: true
+        schema:
+          type: integer
+  /api/calendar:
+    get:
+      summary: 'A month of activity'
+      operationId: aMonthOfActivity
+      description: "GET /calendar?month=2026-11: everything that happened each day of the\nmonth, grouped by the user's local date. Days with nothing are left out."
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                month:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m</code>.'
+                  example: 2026-11
+              required:
+                - month
+  /api/calendar/link:
+    get:
+      summary: 'Calendar subscription link'
+      operationId: calendarSubscriptionLink
+      description: "The secret address the phone's calendar subscribes to. Calendar apps\ncan't send a login token, so the address itself is the key, like the\n\"secret address in iCal format\" Google Calendar gives out."
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+  /api/calendar/link/reset:
+    post:
+      summary: 'New calendar link'
+      operationId: newCalendarLink
+      description: 'A new address: the old one stops working at once (if it leaked, say).'
+      parameters: []
+      responses: {}
+      tags:
+        - Progress
+  /api/foods:
+    get:
+      summary: 'Food catalog'
+      operationId: foodCatalog
+      description: 'The catalog, plus the foods this user logged most recently, for one-tap re-logging.'
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                search:
+                  type: string
+                  description: 'Must not be greater than 60 characters.'
+                  example: b
+                  nullable: true
+                category:
+                  type: string
+                  description: 'Must not be greater than 24 characters.'
+                  example: ngzmiyvdljnikhwa
+                  nullable: true
+  /api/food-log:
+    get:
+      summary: 'A day of food'
+      operationId: aDayOfFood
+      description: 'GET /food-log?date=2026-11-28 (default: today where the user is).'
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>.'
+                  example: '2026-11-29'
+                  nullable: true
+    post:
+      summary: 'Log a food'
+      operationId: logAFood
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-29</code>. Must be a date after or equal to <code>2024-11-29</code>.'
+                  example: '2050-12-23'
+                meal:
+                  type: string
+                  description: ''
+                  example: breakfast
+                  enum:
+                    - breakfast
+                    - lunch
+                    - dinner
+                    - snack
+                food_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                  nullable: true
+                servings:
+                  type: number
+                  description: 'Must be between 0.25 and 10.'
+                  example: 1
+                name:
+                  type: string
+                  description: 'This field is required when <code>food_id</code> is not present. Must not be greater than 80 characters.'
+                  example: g
+                kcal:
+                  type: integer
+                  description: 'This field is required when <code>food_id</code> is not present. Must be between 0 and 5000.'
+                  example: 1
+                protein_g:
+                  type: number
+                  description: 'Must be between 0 and 500.'
+                  example: 0
+                carbs_g:
+                  type: number
+                  description: 'Must be between 0 and 1000.'
+                  example: 0
+                fat_g:
+                  type: number
+                  description: 'Must be between 0 and 500.'
+                  example: 0
+              required:
+                - date
+                - meal
+  /api/food-log/batch:
+    post:
+      summary: 'Log a whole meal'
+      operationId: logAWholeMeal
+      description: 'Several foods into one meal, all or nothing (a confirmed meal scan).'
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>. Must be a date before or equal to <code>2026-11-29</code>. Must be a date after or equal to <code>2024-11-29</code>.'
+                  example: '2050-12-23'
+                meal:
+                  type: string
+                  description: ''
+                  example: dinner
+                  enum:
+                    - breakfast
+                    - lunch
+                    - dinner
+                    - snack
+                items:
+                  type: array
+                  description: 'Must have at least 1 items. Must not have more than 10 items.'
+                  example:
+                    - []
+                  items:
+                    type: object
+                    properties:
+                      food_id:
+                        type: integer
+                        description: 'Must match an existing stored value.'
+                        example: 16
+                        nullable: true
+                      servings:
+                        type: number
+                        description: 'Must be between 0.25 and 10.'
+                        example: 1
+                      name:
+                        type: string
+                        description: 'This field is required when <code>items.*.food_id</code> is not present. Must not be greater than 80 characters.'
+                        example: g
+                      kcal:
+                        type: integer
+                        description: 'This field is required when <code>items.*.food_id</code> is not present. Must be between 0 and 5000.'
+                        example: 1
+                      protein_g:
+                        type: number
+                        description: 'Must be between 0 and 500.'
+                        example: 0
+                      carbs_g:
+                        type: number
+                        description: 'Must be between 0 and 1000.'
+                        example: 0
+                      fat_g:
+                        type: number
+                        description: 'Must be between 0 and 500.'
+                        example: 0
+              required:
+                - date
+                - meal
+                - items
+  '/api/food-log/{entry_id}':
+    patch:
+      summary: 'Edit a food entry'
+      operationId: editAFoodEntry
+      description: "Changing servings rescales the nutrition (unless new numbers were\nsent too); changing a number just changes that number."
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                date:
+                  type: string
+                  description: ''
+                  example: null
+                meal:
+                  type: string
+                  description: ''
+                  example: snack
+                  enum:
+                    - breakfast
+                    - lunch
+                    - dinner
+                    - snack
+                food_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                servings:
+                  type: number
+                  description: 'Must be between 0.25 and 10.'
+                  example: 1
+                name:
+                  type: string
+                  description: 'Must not be greater than 80 characters.'
+                  example: g
+                kcal:
+                  type: integer
+                  description: 'Must be between 0 and 5000.'
+                  example: 1
+                protein_g:
+                  type: number
+                  description: 'Must be between 0 and 500.'
+                  example: 0
+                carbs_g:
+                  type: number
+                  description: 'Must be between 0 and 1000.'
+                  example: 0
+                fat_g:
+                  type: number
+                  description: 'Must be between 0 and 500.'
+                  example: 0
+    delete:
+      summary: 'Delete a food entry'
+      operationId: deleteAFoodEntry
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+    parameters:
+      -
+        in: path
+        name: entry_id
+        description: 'The ID of the entry.'
+        example: 17
+        required: true
+        schema:
+          type: integer
+  /api/body-photos:
+    get:
+      summary: 'Body photos'
+      operationId: bodyPhotos
+      description: 'Newest first, each with the weigh-in from that day (or the closest before it).'
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+    post:
+      summary: 'Upload a body photo'
+      operationId: uploadABodyPhoto
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 12288 kilobytes.'
+                pose:
+                  type: string
+                  description: ''
+                  example: front
+                  enum:
+                    - front
+                    - side
+                    - back
+                taken_on:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>.'
+                  example: '2026-11-29'
+              required:
+                - photo
+                - pose
+                - taken_on
+  '/api/body-photos/{photo_id}/image':
+    get:
+      summary: 'A body photo image'
+      operationId: aBodyPhotoImage
+      description: 'The image itself, decrypted, for its owner only.'
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+    parameters:
+      -
+        in: path
+        name: photo_id
+        description: 'The ID of the photo.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  '/api/body-photos/{photo_id}':
+    delete:
+      summary: 'Delete a body photo'
+      operationId: deleteABodyPhoto
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+    parameters:
+      -
+        in: path
+        name: photo_id
+        description: 'The ID of the photo.'
+        example: 16
+        required: true
+        schema:
+          type: integer
+  /api/lifestyle-changes:
+    get:
+      summary: 'Supplements and diet changes'
+      operationId: supplementsAndDietChanges
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+    post:
+      summary: 'Add a supplement or diet change'
+      operationId: addASupplementOrDietChange
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  description: ''
+                  example: diet
+                  enum:
+                    - supplement
+                    - diet
+                name:
+                  type: string
+                  description: 'Must not be greater than 60 characters.'
+                  example: b
+                dose:
+                  type: string
+                  description: 'Must not be greater than 40 characters.'
+                  example: 'n'
+                  nullable: true
+                started_on:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>.'
+                  example: '2026-11-29'
+              required:
+                - kind
+                - name
+                - started_on
+  '/api/lifestyle-changes/{change_id}':
+    patch:
+      summary: 'Update or stop a change'
+      operationId: updateOrStopAChange
+      description: 'Mostly for stopping: {"stopped_on": "2026-11-28"}.'
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: 'Must not be greater than 60 characters.'
+                  example: b
+                dose:
+                  type: string
+                  description: 'Must not be greater than 40 characters.'
+                  example: 'n'
+                  nullable: true
+                stopped_on:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>.'
+                  example: '2026-11-29'
+                  nullable: true
+    delete:
+      summary: 'Delete a change'
+      operationId: deleteAChange
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Food, body & lifestyle'
+    parameters:
+      -
+        in: path
+        name: change_id
+        description: 'The ID of the change.'
+        example: 13
+        required: true
+        schema:
+          type: integer
+  /api/coach/plan/today:
+    get:
+      summary: "Today's plan"
+      operationId: todaysPlan
+      description: 'Straight from the planner: no model involved.'
+      parameters: []
+      responses: {}
+      tags:
+        - 'AI coach'
+  /api/coach/conversations:
+    get:
+      summary: 'Coach conversations'
+      operationId: coachConversations
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'AI coach'
+    post:
+      summary: 'New conversation'
+      operationId: newConversation
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'AI coach'
+  '/api/coach/conversations/{conversation_id}':
+    get:
+      summary: 'One conversation'
+      operationId: oneConversation
+      description: '"model" lets the app say when it''s the practice (fake) coach answering.'
+      parameters: []
+      responses: {}
+      tags:
+        - 'AI coach'
+    delete:
+      summary: 'Delete a conversation'
+      operationId: deleteAConversation
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'AI coach'
+    parameters:
+      -
+        in: path
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        example: 7
+        required: true
+        schema:
+          type: integer
+  '/api/coach/conversations/{conversation_id}/messages':
+    post:
+      summary: 'Ask the coach (streamed)'
+      operationId: askTheCoachstreamed
+      description: "Sends a message and streams the reply as Server-Sent Events:\n  event: tool   {\"name\": \"get_exercise_progress\", \"label\": \"Looking at your Bench Press\"}\n  event: delta  {\"text\": \"Your bench \"}\n  event: done   {\"message_id\": 12, \"safety\": null}\nThe phone shows the words as they arrive instead of waiting for all of them."
+      parameters: []
+      responses: {}
+      tags:
+        - 'AI coach'
+    parameters:
+      -
+        in: path
+        name: conversation_id
+        description: 'The ID of the conversation.'
+        example: 7
+        required: true
+        schema:
+          type: integer
+  /api/weekly-review:
+    get:
+      summary: 'Weekly review'
+      operationId: weeklyReview
+      description: 'GET /weekly-review?week=2026-11-23 (any day in the week; default this week).'
+      parameters: []
+      responses: {}
+      tags:
+        - 'Weekly review'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                week:
+                  type: string
+                  description: 'Must be a valid date in the format <code>Y-m-d</code>.'
+                  example: '2026-11-29'
+                  nullable: true
+                fresh:
+                  type: boolean
+                  description: ''
+                  example: true
+                  nullable: true
+  /api/scan/equipment:
+    post:
+      summary: 'Scan a machine'
+      operationId: scanAMachine
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Camera
+  /api/scan/meal:
+    post:
+      summary: 'Scan a meal'
+      operationId: scanAMeal
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Camera
+  /api/equipment:
+    get:
+      summary: 'Machines the scanner knows'
+      operationId: machinesTheScannerKnows
+      description: 'Every machine the scanner knows, for "pick it yourself".'
+      parameters: []
+      responses: {}
+      tags:
+        - Camera
+  '/api/equipment/{key}':
+    get:
+      summary: 'One machine'
+      operationId: oneMachine
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Camera
+    parameters:
+      -
+        in: path
+        name: key
+        description: ''
+        example: lih
+        required: true
+        schema:
+          type: string
+  /api/imports/link:
+    post:
+      summary: 'Import from a link'
+      operationId: importFromALink
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Workout import'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  description: 'Must be a valid URL. Must not be greater than 500 characters.'
+                  example: 'http://www.bailey.biz/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html'
+                caption:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: i
+                  nullable: true
+              required:
+                - url
+  /api/imports/video:
+    post:
+      summary: 'Import from a saved video'
+      operationId: importFromASavedVideo
+      description: 'A video saved to the phone (TikTok''s own "Save video" button).'
+      parameters: []
+      responses: {}
+      tags:
+        - 'Workout import'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                video:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 51200 kilobytes.'
+              required:
+                - video
+  /api/form-checks:
+    post:
+      summary: 'Check my form'
+      operationId: checkMyForm
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - 'Form check'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                video:
+                  type: string
+                  format: binary
+                  description: 'Must be a file. Must not be greater than 51200 kilobytes.'
+                exercise_id:
+                  type: integer
+                  description: 'Must match an existing stored value.'
+                  example: 16
+                consent:
+                  type: boolean
+                  description: 'The app shows where the video goes and asks every time. Must be accepted.'
+                  example: true
+              required:
+                - video
+                - exercise_id
+                - consent
+  /api/trainer:
+    get:
+      summary: 'My trainer'
+      operationId: myTrainer
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+    post:
+      summary: 'Connect with a trainer'
+      operationId: connectWithATrainer
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: 'Must not be greater than 20 characters.'
+                  example: bngzmiyvdljnikhw
+                sharing:
+                  type: array
+                  description: ''
+                  example:
+                    - false
+                  items:
+                    type: boolean
+              required:
+                - code
+    delete:
+      summary: 'End coaching'
+      operationId: endCoaching
+      description: 'Ends it now: the trainer loses access to shared data straight away.'
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+  /api/trainer/lookup:
+    post:
+      summary: 'Look up a trainer code'
+      operationId: lookUpATrainerCode
+      description: '"Connect with Selam?" before anything is saved.'
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+  /api/trainer/sharing:
+    patch:
+      summary: 'Change what the trainer sees'
+      operationId: changeWhatTheTrainerSees
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                workouts:
+                  type: boolean
+                  description: ''
+                  example: true
+                weight:
+                  type: boolean
+                  description: ''
+                  example: false
+                food:
+                  type: boolean
+                  description: ''
+                  example: true
+  /api/clients:
+    get:
+      summary: 'My clients (trainers)'
+      operationId: myClientstrainers
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+  '/api/clients/{link_id}/progress':
+    get:
+      summary: "A client's shared numbers"
+      operationId: aClientsSharedNumbers
+      description: "This week's numbers, computed in code, with only the parts the client\nswitched on. Supplements, diet changes and body photos are never here."
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+    parameters:
+      -
+        in: path
+        name: link_id
+        description: 'The ID of the link.'
+        example: 8
+        required: true
+        schema:
+          type: integer
+  /api/trainer-code/reset:
+    post:
+      summary: 'New trainer code'
+      operationId: newTrainerCode
+      description: 'A new code; clients already connected stay connected.'
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+  /api/realtime:
+    get:
+      summary: 'Where the WebSocket server is'
+      operationId: whereTheWebSocketServerIs
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+  '/api/coaching/{link_id}/messages':
+    get:
+      summary: 'Chat messages'
+      operationId: chatMessages
+      description: 'Newest page first; ?before={id} for the page above it. Oldest-first within a page.'
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+    post:
+      summary: 'Send a message'
+      operationId: sendAMessage
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  description: 'Must not be greater than 2000 characters.'
+                  example: b
+              required:
+                - body
+    parameters:
+      -
+        in: path
+        name: link_id
+        description: 'The ID of the link.'
+        example: 8
+        required: true
+        schema:
+          type: integer
+  '/api/coaching/{link_id}/read':
+    post:
+      summary: 'Mark messages read'
+      operationId: markMessagesRead
+      description: "Marks the other side's messages up to an id as read, and tells them."
+      parameters: []
+      responses: {}
+      tags:
+        - Trainer
+    parameters:
+      -
+        in: path
+        name: link_id
+        description: 'The ID of the link.'
+        example: 8
+        required: true
+        schema:
+          type: integer
+  /api/health:
+    get:
+      summary: 'Health check'
+      operationId: healthCheck
+      description: ''
+      parameters: []
+      responses: {}
+      tags:
+        - System
+      security: []

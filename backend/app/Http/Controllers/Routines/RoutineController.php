@@ -12,9 +12,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
-/** Saved workout plans (usually imported from a video), and starting one. */
+/**
+ * @group Routines
+ *
+ * Saved workout plans (usually imported from a video), and starting one.
+ */
 class RoutineController extends Controller
 {
+    /** Saved routines */
     public function index(Request $request): JsonResponse
     {
         $routines = $request->user()->routines()->with('exercises.exercise')->latest()->get();
@@ -22,6 +27,7 @@ class RoutineController extends Controller
         return response()->json(['data' => $routines->map(fn (Routine $r) => $this->present($r))]);
     }
 
+    /** Save a routine */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -50,6 +56,7 @@ class RoutineController extends Controller
         return response()->json(['data' => $this->present($routine->load('exercises.exercise'))], 201);
     }
 
+    /** Delete a routine */
     public function destroy(Routine $routine): Response
     {
         Gate::authorize('own', $routine);
@@ -58,7 +65,11 @@ class RoutineController extends Controller
         return response()->noContent();
     }
 
-    /** Starts a workout from the routine; its exercises become "up next" in the app. */
+    /**
+     * Start a routine
+     *
+     * Starts a workout from the routine; its exercises become "up next" in the app.
+     */
     public function start(Request $request, Routine $routine): JsonResponse
     {
         Gate::authorize('own', $routine);

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Progress;
 
+use Carbon\CarbonImmutable;
+
 /**
  * A tracker date is a calendar day in the user's own timezone: not in the
  * future, and not older than two years.
@@ -11,7 +13,8 @@ trait TrackerDateRules
     /** @return list<string> */
     protected function dateRules(): array
     {
-        $today = $this->user()->localToday();
+        // No user when tools (like the API docs generator) read the rules.
+        $today = $this->user()?->localToday() ?? CarbonImmutable::today();
 
         return [
             'required',

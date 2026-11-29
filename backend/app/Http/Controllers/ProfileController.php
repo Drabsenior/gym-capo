@@ -6,9 +6,12 @@ use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\ProfileResource;
 use Illuminate\Http\JsonResponse;
 
+/** @group Account */
 class ProfileController extends Controller
 {
     /**
+     * Save the profile
+     *
      * PUT replaces the whole profile, so onboarding and later edits use the
      * same endpoint. Responds 201 the first time, 200 after that.
      */

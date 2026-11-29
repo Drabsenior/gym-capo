@@ -15,9 +15,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
+/** @group Food, body & lifestyle */
 class FoodController extends Controller
 {
-    /** The catalog, plus the foods this user logged most recently, for one-tap re-logging. */
+    /**
+     * Food catalog
+     *
+     * The catalog, plus the foods this user logged most recently, for one-tap re-logging.
+     */
     public function foods(Request $request): JsonResponse
     {
         $request->validate(['search' => ['nullable', 'string', 'max:60'], 'category' => ['nullable', 'string', 'max:24']]);
@@ -41,7 +46,11 @@ class FoodController extends Controller
         return response()->json(['data' => $foods, 'recent' => $recent]);
     }
 
-    /** GET /food-log?date=2026-11-28 (default: today where the user is). */
+    /**
+     * A day of food
+     *
+     * GET /food-log?date=2026-11-28 (default: today where the user is).
+     */
     public function day(Request $request, FoodDay $day): JsonResponse
     {
         $request->validate(['date' => ['nullable', 'date_format:Y-m-d']]);
@@ -51,6 +60,7 @@ class FoodController extends Controller
         return response()->json(['data' => $day->for($user, $date)]);
     }
 
+    /** Log a food */
     public function store(LogFoodRequest $request, FoodDay $day): JsonResponse
     {
         $data = $request->validated();
@@ -59,7 +69,11 @@ class FoodController extends Controller
         return response()->json(['data' => $day->for($request->user(), $entry->date)], 201);
     }
 
-    /** Several foods into one meal, all or nothing (a confirmed meal scan). */
+    /**
+     * Log a whole meal
+     *
+     * Several foods into one meal, all or nothing (a confirmed meal scan).
+     */
     public function storeMany(LogFoodBatchRequest $request, FoodDay $day): JsonResponse
     {
         $data = $request->validated();
@@ -72,6 +86,8 @@ class FoodController extends Controller
     }
 
     /**
+     * Edit a food entry
+     *
      * Changing servings rescales the nutrition (unless new numbers were
      * sent too); changing a number just changes that number.
      */
@@ -93,6 +109,7 @@ class FoodController extends Controller
         return response()->json(['data' => $day->for($request->user(), $entry->date)]);
     }
 
+    /** Delete a food entry */
     public function destroy(Request $request, FoodEntry $entry, FoodDay $day): JsonResponse
     {
         Gate::authorize('own', $entry);

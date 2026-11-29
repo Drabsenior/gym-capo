@@ -278,6 +278,11 @@ class TrainerTest extends TestCase
 
         config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.key' => 'public-key']);
         $this->getJson('/api/realtime')->assertJson(['enabled' => true, 'key' => 'public-key', 'port' => 8080, 'scheme' => 'http'])
+            ->assertJsonPath('host', null)
             ->assertJsonMissingPath('secret');
+
+        // An empty REVERB_PUBLIC_HOST is "no host", not "".
+        config(['broadcasting.connections.reverb.public.host' => '']);
+        $this->getJson('/api/realtime')->assertJsonPath('host', null);
     }
 }

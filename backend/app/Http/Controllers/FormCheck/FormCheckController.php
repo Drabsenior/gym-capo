@@ -10,11 +10,16 @@ use App\Vision\VisionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** A video of the user's own set → technique feedback. Not stored anywhere. */
+/**
+ * @group Form check
+ *
+ * A video of the user's own set → technique feedback. Not stored anywhere.
+ */
 class FormCheckController extends Controller
 {
     use ScanFailures;
 
+    /** Check my form */
     public function store(Request $request, FormChecker $checker): JsonResponse
     {
         $data = $request->validate([

@@ -9,9 +9,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
+/** @group Exercises */
 class ExerciseController extends Controller
 {
-    /** GET /exercises?search=bench&category=Chest */
+    /**
+     * Search the exercise library
+     *
+     * GET /exercises?search=bench&category=Chest
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $request->validate([
@@ -35,7 +40,11 @@ class ExerciseController extends Controller
         return ExerciseResource::collection($exercises);
     }
 
-    /** The category chips in the app come from the data, not a hardcoded list. */
+    /**
+     * Exercise categories
+     *
+     * The category chips in the app come from the data, not a hardcoded list.
+     */
     public function categories(): JsonResponse
     {
         return response()->json([
@@ -43,12 +52,15 @@ class ExerciseController extends Controller
         ]);
     }
 
+    /** One exercise */
     public function show(Exercise $exercise): ExerciseResource
     {
         return ExerciseResource::make($exercise)->detailed();
     }
 
     /**
+     * Next-set suggestion
+     *
      * What the user did last time and what to aim for now.
      * GET /exercises/{exercise}/suggestion
      */

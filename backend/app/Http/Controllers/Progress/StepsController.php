@@ -13,9 +13,14 @@ use App\Services\StepStats;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/** @group Progress */
 class StepsController extends Controller
 {
-    /** Every day in the range, oldest first. Days with no data have steps: null. */
+    /**
+     * Steps history
+     *
+     * Every day in the range, oldest first. Days with no data have steps: null.
+     */
     public function index(Request $request, StepStats $stats): JsonResponse
     {
         $days = $request->validate(['days' => ['sometimes', 'integer', 'between:7,365']])['days'] ?? 14;
@@ -43,6 +48,7 @@ class StepsController extends Controller
         ]);
     }
 
+    /** Log steps for a day */
     public function upsert(LogStepsRequest $request): JsonResponse
     {
         $user = $request->user();
@@ -57,6 +63,7 @@ class StepsController extends Controller
         ], $entry->wasRecentlyCreated ? 201 : 200);
     }
 
+    /** Sync steps from the phone */
     public function sync(SyncStepsRequest $request, HealthImport $import): JsonResponse
     {
         $user = $request->user();
@@ -68,6 +75,7 @@ class StepsController extends Controller
         ]);
     }
 
+    /** Set the step goal */
     public function goal(Request $request): ProfileResource
     {
         $data = $request->validate(['daily_step_goal' => ['required', 'integer', 'between:1000,50000']]);

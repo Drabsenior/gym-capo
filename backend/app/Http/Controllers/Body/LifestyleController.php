@@ -11,9 +11,14 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
-/** Supplements and diet changes, each with when it started and stopped. */
+/**
+ * @group Food, body & lifestyle
+ *
+ * Supplements and diet changes, each with when it started and stopped.
+ */
 class LifestyleController extends Controller
 {
+    /** Supplements and diet changes */
     public function index(Request $request): JsonResponse
     {
         $changes = $request->user()->lifestyleChanges()
@@ -24,6 +29,7 @@ class LifestyleController extends Controller
         return response()->json(['data' => $changes->map(fn ($c) => $this->present($c))]);
     }
 
+    /** Add a supplement or diet change */
     public function store(Request $request): JsonResponse
     {
         $today = $request->user()->localToday()->toDateString();
@@ -39,7 +45,11 @@ class LifestyleController extends Controller
         return response()->json(['data' => $this->present($change)], 201);
     }
 
-    /** Mostly for stopping: {"stopped_on": "2026-11-28"}. */
+    /**
+     * Update or stop a change
+     *
+     * Mostly for stopping: {"stopped_on": "2026-11-28"}.
+     */
     public function update(Request $request, LifestyleChange $change): JsonResponse
     {
         Gate::authorize('own', $change);
@@ -58,6 +68,7 @@ class LifestyleController extends Controller
         return response()->json(['data' => $this->present($change)]);
     }
 
+    /** Delete a change */
     public function destroy(LifestyleChange $change): Response
     {
         Gate::authorize('own', $change);

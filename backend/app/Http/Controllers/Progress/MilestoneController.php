@@ -15,9 +15,14 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
+/** @group Progress */
 class MilestoneController extends Controller
 {
-    /** Open milestones first (oldest first), then the ones reached (newest first). */
+    /**
+     * Milestones
+     *
+     * Open milestones first (oldest first), then the ones reached (newest first).
+     */
     public function index(Request $request, MilestoneTracker $tracker): AnonymousResourceCollection
     {
         $user = $request->user();
@@ -33,6 +38,7 @@ class MilestoneController extends Controller
         return MilestoneResource::collection($milestones);
     }
 
+    /** Create a milestone */
     public function store(StoreMilestoneRequest $request, MilestoneTracker $tracker): JsonResponse
     {
         $user = $request->user();
@@ -67,6 +73,7 @@ class MilestoneController extends Controller
             ->setStatusCode(201);
     }
 
+    /** Delete a milestone */
     public function destroy(Milestone $milestone): Response
     {
         Gate::authorize('own', $milestone);

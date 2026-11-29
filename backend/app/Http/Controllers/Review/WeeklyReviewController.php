@@ -10,9 +10,14 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+/** @group Weekly review */
 class WeeklyReviewController extends Controller
 {
-    /** GET /weekly-review?week=2026-11-23 (any day in the week; default this week). */
+    /**
+     * Weekly review
+     *
+     * GET /weekly-review?week=2026-11-23 (any day in the week; default this week).
+     */
     public function show(Request $request, WeeklyReviews $reviews): JsonResponse
     {
         $user = $request->user();

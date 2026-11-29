@@ -12,12 +12,20 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
-/** The chat itself, the same for both sides. */
+/**
+ * @group Trainer
+ *
+ * The chat itself, the same for both sides.
+ */
 class TrainerMessageController extends Controller
 {
     public const PAGE = 50;
 
-    /** Newest page first; ?before={id} for the page above it. Oldest-first within a page. */
+    /**
+     * Chat messages
+     *
+     * Newest page first; ?before={id} for the page above it. Oldest-first within a page.
+     */
     public function index(Request $request, TrainerClient $link): JsonResponse
     {
         Gate::authorize('chat', $link);
@@ -36,6 +44,7 @@ class TrainerMessageController extends Controller
         ]);
     }
 
+    /** Send a message */
     public function store(Request $request, TrainerClient $link): JsonResponse
     {
         Gate::authorize('chat', $link);
@@ -52,7 +61,11 @@ class TrainerMessageController extends Controller
         return response()->json(['message' => $message->present()], 201);
     }
 
-    /** Marks the other side's messages up to an id as read, and tells them. */
+    /**
+     * Mark messages read
+     *
+     * Marks the other side's messages up to an id as read, and tells them.
+     */
     public function read(Request $request, TrainerClient $link): Response
     {
         Gate::authorize('chat', $link);

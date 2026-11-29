@@ -12,9 +12,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
+/** @group Progress */
 class WeighInController extends Controller
 {
-    /** Weigh-ins for the chart (with the trend line) and the numbers under it. */
+    /**
+     * Weight history and trend
+     *
+     * Weigh-ins for the chart (with the trend line) and the numbers under it.
+     */
     public function index(Request $request, WeightTrend $trend): JsonResponse
     {
         $days = $request->validate(['days' => ['sometimes', 'integer', 'between:7,730']])['days'] ?? 90;
@@ -47,7 +52,11 @@ class WeighInController extends Controller
         ]);
     }
 
-    /** PUT /weigh-ins/{date}: one weight per day, so logging twice replaces it. */
+    /**
+     * Log a weigh-in
+     *
+     * PUT /weigh-ins/{date}: one weight per day, so logging twice replaces it.
+     */
     public function upsert(LogWeighInRequest $request): JsonResponse
     {
         $user = $request->user();
@@ -66,6 +75,7 @@ class WeighInController extends Controller
         ], $entry->wasRecentlyCreated ? 201 : 200);
     }
 
+    /** Delete a weigh-in */
     public function destroy(Request $request, string $date): Response
     {
         $request->user()->weighIns()->where('date', $date)->delete();
@@ -73,6 +83,7 @@ class WeighInController extends Controller
         return response()->noContent();
     }
 
+    /** Sync weigh-ins from the phone */
     public function sync(SyncWeighInsRequest $request, HealthImport $import): JsonResponse
     {
         $user = $request->user();

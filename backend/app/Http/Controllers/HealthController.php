@@ -8,10 +8,17 @@ use Illuminate\Support\Facades\Redis;
 use Throwable;
 
 /**
+ * @group System
+ *
  * GET /api/health — is the API up, and can it reach what it depends on?
  */
 class HealthController extends Controller
 {
+    /**
+     * Health check
+     *
+     * @unauthenticated
+     */
     public function __invoke(): JsonResponse
     {
         $checks = [

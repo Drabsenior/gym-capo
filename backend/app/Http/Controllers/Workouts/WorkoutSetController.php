@@ -12,8 +12,10 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 
+/** @group Workouts */
 class WorkoutSetController extends Controller
 {
+    /** Log a set */
     public function store(StoreWorkoutSetRequest $request, Workout $workout, WorkoutExercise $workoutExercise): JsonResponse
     {
         Gate::authorize('own', $workout);
@@ -27,6 +29,7 @@ class WorkoutSetController extends Controller
         return WorkoutSetResource::make($set)->response()->setStatusCode(201);
     }
 
+    /** Edit a set */
     public function update(StoreWorkoutSetRequest $request, Workout $workout, WorkoutExercise $workoutExercise, WorkoutSet $set): WorkoutSetResource
     {
         Gate::authorize('own', $workout);
@@ -35,6 +38,7 @@ class WorkoutSetController extends Controller
         return WorkoutSetResource::make($set);
     }
 
+    /** Delete a set */
     public function destroy(Workout $workout, WorkoutExercise $workoutExercise, WorkoutSet $set): Response
     {
         Gate::authorize('own', $workout);

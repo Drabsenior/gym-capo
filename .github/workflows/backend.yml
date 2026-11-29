@@ -39,12 +39,29 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
       - name: Prepare environment
         run: cp .env.example .env && php artisan key:generate
 
+      # Real env vars beat .env, so these point the Sail defaults at the
+      # services above.
       - name: Run tests
         run: php artisan test
         env:
+          DB_HOST: 127.0.0.1
+          DB_USERNAME: root
+          DB_PASSWORD: password
+          REDIS_HOST: 127.0.0.1
+
+      # The scripted coach must still pass its eval suite: it's the check that
+      # the eval harness (grounding, safety, tool use) itself works.
+      - name: Coach evals (scripted model)
+        run: php artisan migrate --force && php artisan coach:eval --strict --out=/tmp/evals
+        env:
+          COACH_MODEL: fake
+          DB_DATABASE: testing
           DB_HOST: 127.0.0.1
           DB_USERNAME: root
           DB_PASSWORD: password

@@ -12,9 +12,14 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
+/** @group Workouts */
 class WorkoutController extends Controller
 {
-    /** History, newest first. */
+    /**
+     * Workout history
+     *
+     * History, newest first.
+     */
     public function index(Request $request): AnonymousResourceCollection
     {
         $workouts = $request->user()->workouts()
@@ -27,6 +32,8 @@ class WorkoutController extends Controller
     }
 
     /**
+     * Start a workout
+     *
      * Start a workout. If one is already running, return that one instead of
      * making a second: a retried request (bad gym Wi-Fi) is harmless.
      */
@@ -48,7 +55,11 @@ class WorkoutController extends Controller
         return $this->full($workout)->response()->setStatusCode(201);
     }
 
-    /** The workout in progress, or 204 when there is none. */
+    /**
+     * The workout in progress
+     *
+     * 204 when there is none.
+     */
     public function active(Request $request): WorkoutResource|Response
     {
         $workout = $request->user()->workouts()->active()->first();
@@ -56,6 +67,7 @@ class WorkoutController extends Controller
         return $workout ? $this->full($workout) : response()->noContent();
     }
 
+    /** One workout */
     public function show(Workout $workout): WorkoutResource
     {
         Gate::authorize('own', $workout);
@@ -63,6 +75,7 @@ class WorkoutController extends Controller
         return $this->full($workout);
     }
 
+    /** Finish a workout */
     public function finish(Workout $workout): WorkoutResource
     {
         Gate::authorize('own', $workout);
@@ -86,6 +99,7 @@ class WorkoutController extends Controller
             ->additional(['milestones_achieved' => $this->milestonesAchieved($workout->user)]);
     }
 
+    /** Discard a workout */
     public function destroy(Workout $workout): Response
     {
         Gate::authorize('own', $workout);

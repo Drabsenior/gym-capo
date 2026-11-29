@@ -17,8 +17,10 @@ use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
+/** @group AI coach */
 class CoachController extends Controller
 {
+    /** Coach conversations */
     public function index(Request $request): JsonResponse
     {
         $conversations = $request->user()->coachConversations()
@@ -29,6 +31,7 @@ class CoachController extends Controller
         return response()->json(['data' => $conversations]);
     }
 
+    /** New conversation */
     public function store(Request $request, ChatModel $model): JsonResponse
     {
         $conversation = $request->user()->coachConversations()->create();
@@ -41,7 +44,11 @@ class CoachController extends Controller
         ]], 201);
     }
 
-    /** "model" lets the app say when it's the practice (fake) coach answering. */
+    /**
+     * One conversation
+     *
+     * "model" lets the app say when it's the practice (fake) coach answering.
+     */
     public function show(CoachConversation $conversation, CoachTranscript $transcript, ChatModel $model): JsonResponse
     {
         Gate::authorize('own', $conversation);
@@ -55,6 +62,8 @@ class CoachController extends Controller
     }
 
     /**
+     * Ask the coach (streamed)
+     *
      * Sends a message and streams the reply as Server-Sent Events:
      *   event: tool   {"name": "get_exercise_progress", "label": "Looking at your Bench Press"}
      *   event: delta  {"text": "Your bench "}
@@ -86,6 +95,7 @@ class CoachController extends Controller
         }, endStreamWith: null);
     }
 
+    /** Delete a conversation */
     public function destroy(CoachConversation $conversation): Response
     {
         Gate::authorize('own', $conversation);
@@ -94,7 +104,11 @@ class CoachController extends Controller
         return response()->noContent();
     }
 
-    /** Today's plan, straight from the planner: no model involved. */
+    /**
+     * Today's plan
+     *
+     * Straight from the planner: no model involved.
+     */
     public function plan(Request $request, DailyPlanner $planner): JsonResponse
     {
         return response()->json(['data' => $planner->today($request->user())]);

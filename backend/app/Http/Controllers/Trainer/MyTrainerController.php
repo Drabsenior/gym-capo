@@ -15,9 +15,14 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** The member's side: find a trainer by code, connect, choose what to share, end it. */
+/**
+ * @group Trainer
+ *
+ * The member's side: find a trainer by code, connect, choose what to share, end it.
+ */
 class MyTrainerController extends Controller
 {
+    /** My trainer */
     public function show(Request $request): JsonResponse
     {
         $link = $request->user()->currentTrainerLink();
@@ -25,7 +30,11 @@ class MyTrainerController extends Controller
         return response()->json(['coaching' => $link ? self::present($link, $request->user()) : null]);
     }
 
-    /** "Connect with Selam?" before anything is saved. */
+    /**
+     * Look up a trainer code
+     *
+     * "Connect with Selam?" before anything is saved.
+     */
     public function lookup(Request $request): JsonResponse
     {
         $trainer = $this->trainerFor($request->validate(['code' => ['required', 'string', 'max:20']])['code']);
@@ -33,6 +42,7 @@ class MyTrainerController extends Controller
         return response()->json(['trainer' => ['id' => $trainer->id, 'name' => $trainer->name]]);
     }
 
+    /** Connect with a trainer */
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -66,6 +76,7 @@ class MyTrainerController extends Controller
         return response()->json(['coaching' => self::present($link->load('trainer'), $user)], 201);
     }
 
+    /** Change what the trainer sees */
     public function sharing(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -81,7 +92,11 @@ class MyTrainerController extends Controller
         return response()->json(['coaching' => self::present($link, $request->user())]);
     }
 
-    /** Ends it now: the trainer loses access to shared data straight away. */
+    /**
+     * End coaching
+     *
+     * Ends it now: the trainer loses access to shared data straight away.
+     */
     public function destroy(Request $request): Response
     {
         $link = $request->user()->currentTrainerLink() ?? abort(404, 'You don\'t have a trainer.');

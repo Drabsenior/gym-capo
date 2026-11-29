@@ -11,11 +11,16 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
-/** A shared video → a draft routine (not saved until the user says so). */
+/**
+ * @group Workout import
+ *
+ * A shared video → a draft routine (not saved until the user says so).
+ */
 class ImportController extends Controller
 {
     use ScanFailures;
 
+    /** Import from a link */
     public function link(Request $request, WorkoutImporter $importer): JsonResponse
     {
         $data = $request->validate([
@@ -38,7 +43,11 @@ class ImportController extends Controller
         }
     }
 
-    /** A video saved to the phone (TikTok's own "Save video" button). */
+    /**
+     * Import from a saved video
+     *
+     * A video saved to the phone (TikTok's own "Save video" button).
+     */
     public function video(Request $request, WorkoutImporter $importer): JsonResponse
     {
         $request->validate(['video' => ['required', 'file', 'mimetypes:video/mp4,video/quicktime', 'max:51200']]);

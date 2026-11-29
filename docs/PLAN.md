@@ -58,7 +58,7 @@ Each phase ends with something that runs.
 | 6 | Camera (Gemini free tier): equipment scanner, food photos, vision evals | A machine photo returns a how-to; a meal photo returns an editable estimate |
 | 7 | Video import, form check, weekly review (Gemini) | A shared TikTok becomes a startable workout; the weekly review reflects real changes; safety evals pass |
 | 8 | Human trainer chat (Reverb WebSockets, invite codes, client-chosen sharing) | A trainer and a user can message live |
-| 9 | Polish: CI, API docs, README, demo | A new developer can run it in minutes |
+| 9 | Polish: export/delete everything, CI, API docs (Scribe), README, setup script, demo recording | A new developer can run it in minutes |
 
 ## Evals
 They grow every phase:

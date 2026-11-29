@@ -7,3 +7,4 @@
 .vscode/
 
 # backend/ and mobile/ each carry their own .gitignore
+/docs/demo/last-run.log

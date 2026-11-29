@@ -1,3 +1,6 @@
+# A fixed project name: Docker would otherwise use the folder name
+# ("backend"), which other projects and copies share.
+name: gym-capo
 services:
     laravel.test:
         build:

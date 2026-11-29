@@ -15,9 +15,12 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
+/** @group Progress */
 class CalendarController extends Controller
 {
     /**
+     * A month of activity
+     *
      * GET /calendar?month=2026-11: everything that happened each day of the
      * month, grouped by the user's local date. Days with nothing are left out.
      */
@@ -91,6 +94,8 @@ class CalendarController extends Controller
     }
 
     /**
+     * Calendar subscription link
+     *
      * The secret address the phone's calendar subscribes to. Calendar apps
      * can't send a login token, so the address itself is the key, like the
      * "secret address in iCal format" Google Calendar gives out.
@@ -105,7 +110,11 @@ class CalendarController extends Controller
         return $this->linkResponse($user);
     }
 
-    /** A new address: the old one stops working at once (if it leaked, say). */
+    /**
+     * New calendar link
+     *
+     * A new address: the old one stops working at once (if it leaked, say).
+     */
     public function resetLink(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -114,6 +123,11 @@ class CalendarController extends Controller
         return $this->linkResponse($user);
     }
 
+    /**
+     * Calendar feed (iCal)
+     *
+     * @unauthenticated
+     */
     public function feed(string $token, TrainingCalendar $calendar): Response
     {
         $user = User::where('calendar_token', $token)->with('profile')->firstOrFail();

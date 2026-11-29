@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 /**
+ * @group Camera
+ *
  * The camera features. Scan photos are cleaned (EXIF stripped, shrunk),
  * sent to the vision model, and then thrown away: nothing is stored.
  */
@@ -24,22 +26,29 @@ class ScanController extends Controller
 
     public function __construct(private readonly ImagePrep $prep) {}
 
+    /** Scan a machine */
     public function equipment(Request $request, EquipmentScanner $scanner): JsonResponse
     {
         return $this->scan($request, fn (string $jpeg) => $scanner->scan($jpeg));
     }
 
+    /** Scan a meal */
     public function meal(Request $request, MealScanner $scanner): JsonResponse
     {
         return $this->scan($request, fn (string $jpeg) => $scanner->scan($jpeg));
     }
 
-    /** Every machine the scanner knows, for "pick it yourself". */
+    /**
+     * Machines the scanner knows
+     *
+     * Every machine the scanner knows, for "pick it yourself".
+     */
     public function catalog(EquipmentCatalog $catalog): JsonResponse
     {
         return response()->json(['data' => $catalog->list()]);
     }
 
+    /** One machine */
     public function show(string $key, EquipmentCatalog $catalog): JsonResponse
     {
         abort_unless($catalog->has($key), 404);

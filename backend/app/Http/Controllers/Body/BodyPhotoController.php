@@ -14,9 +14,14 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
+/** @group Food, body & lifestyle */
 class BodyPhotoController extends Controller
 {
-    /** Newest first, each with the weigh-in from that day (or the closest before it). */
+    /**
+     * Body photos
+     *
+     * Newest first, each with the weigh-in from that day (or the closest before it).
+     */
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -30,6 +35,7 @@ class BodyPhotoController extends Controller
         return response()->json(['data' => $photos]);
     }
 
+    /** Upload a body photo */
     public function store(Request $request, BodyPhotoStore $store): JsonResponse
     {
         $user = $request->user();
@@ -54,7 +60,11 @@ class BodyPhotoController extends Controller
         return response()->json(['data' => $this->present($photo)], 201);
     }
 
-    /** The image itself, decrypted, for its owner only. */
+    /**
+     * A body photo image
+     *
+     * The image itself, decrypted, for its owner only.
+     */
     public function image(BodyPhoto $photo, BodyPhotoStore $store): Response
     {
         Gate::authorize('own', $photo);
@@ -66,6 +76,7 @@ class BodyPhotoController extends Controller
         ]);
     }
 
+    /** Delete a body photo */
     public function destroy(BodyPhoto $photo, BodyPhotoStore $store): Response
     {
         Gate::authorize('own', $photo);

@@ -15,9 +15,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
-/** The trainer's side: their clients, and what each one chose to share. */
+/**
+ * @group Trainer
+ *
+ * The trainer's side: their clients, and what each one chose to share.
+ */
 class ClientController extends Controller
 {
+    /** My clients (trainers) */
     public function index(Request $request): JsonResponse
     {
         $trainer = $request->user();
@@ -44,6 +49,8 @@ class ClientController extends Controller
     }
 
     /**
+     * A client's shared numbers
+     *
      * This week's numbers, computed in code, with only the parts the client
      * switched on. Supplements, diet changes and body photos are never here.
      */
@@ -67,7 +74,11 @@ class ClientController extends Controller
         ], fn ($v) => $v !== null));
     }
 
-    /** A new code; clients already connected stay connected. */
+    /**
+     * New trainer code
+     *
+     * A new code; clients already connected stay connected.
+     */
     public function resetCode(Request $request): JsonResponse
     {
         $request->user()->forceFill(['trainer_code' => TrainerCode::generate()])->save();

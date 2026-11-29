@@ -1,0 +1,2645 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "http:\/\/localhost:8000"
+        }
+    ],
+    "info": {
+        "name": "Gym Capo API",
+        "_postman_id": "3a3866d2-574b-4d48-af7e-1a4af0862f9e",
+        "description": "The API behind the Gym Capo app: workouts, trackers, food, an AI coach that reads your data, the camera, and live chat with a human trainer.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "description": "",
+            "item": [
+                {
+                    "name": "Sign up",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/auth\/register",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/auth\/register"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"phone\":\"+36425593142326\",\"pin\":\"architecto\",\"role\":\"trainer\",\"device_name\":\"n\"}"
+                        },
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Log in",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/auth\/login",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/auth\/login"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"phone\":\"+36425593142326\",\"pin\":\"569775\",\"device_name\":\"n\"}"
+                        },
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Log out (this device)",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/auth\/logout",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/auth\/logout"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Account",
+            "description": "\nYour data, all of it: take a copy, or delete it for good.",
+            "item": [
+                {
+                    "name": "Who am I",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/me",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/me"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Export everything",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/me\/export",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/me\/export"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "A zip with one JSON file per kind of data and the body photos as\nplain JPEGs."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "binary",
+                            "name": "A zip file"
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete my account",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/me",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/me"
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"pin\":\"258036\"}"
+                        },
+                        "description": "Deletes the account and everything in it, now and for good: workouts,\ntrackers, food, photos, chats (the trainer's copy too). Needs the PIN,\nso a phone left unlocked can't do it."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Save the profile",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/me\/profile",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/me\/profile"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"sex\":\"male\",\"birth_date\":\"1964-11-16\",\"height_cm\":100,\"start_weight_kg\":31,\"target_weight_kg\":30,\"goal\":\"get_stronger\",\"experience\":\"beginner\",\"training_days\":[1]}"
+                        },
+                        "description": "PUT replaces the whole profile, so onboarding and later edits use the\nsame endpoint. Responds 201 the first time, 200 after that."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Exercises",
+            "description": "",
+            "item": [
+                {
+                    "name": "Search the exercise library",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/exercises",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/exercises"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"search\":\"b\",\"category\":\"n\"}"
+                        },
+                        "description": "GET \/exercises?search=bench&category=Chest"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Exercise categories",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/exercises\/categories",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/exercises\/categories"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The category chips in the app come from the data, not a hardcoded list."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "One exercise",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/exercises\/:exercise_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/exercises\/:exercise_id",
+                            "variable": [
+                                {
+                                    "id": "exercise_id",
+                                    "key": "exercise_id",
+                                    "value": 1,
+                                    "description": "The ID of the exercise."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Next-set suggestion",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/exercises\/:exercise_id\/suggestion",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/exercises\/:exercise_id\/suggestion",
+                            "variable": [
+                                {
+                                    "id": "exercise_id",
+                                    "key": "exercise_id",
+                                    "value": 1,
+                                    "description": "The ID of the exercise."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "What the user did last time and what to aim for now.\nGET \/exercises\/{exercise}\/suggestion"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Workouts",
+            "description": "",
+            "item": [
+                {
+                    "name": "Workout history",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "History, newest first."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Start a workout",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\"}"
+                        },
+                        "description": "Start a workout. If one is already running, return that one instead of\nmaking a second: a retried request (bad gym Wi-Fi) is harmless."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "The workout in progress",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/active",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/active"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "204 when there is none."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "One workout",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Finish a workout",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id\/finish",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id\/finish",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Discard a workout",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Add an exercise",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id\/exercises",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id\/exercises",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"exercise_id\":16,\"equipment_note\":\"n\",\"variation\":\"g\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update an exercise (machine, variation, difficulty)",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id\/exercises\/:workoutExercise_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id\/exercises\/:workoutExercise_id",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                },
+                                {
+                                    "id": "workoutExercise_id",
+                                    "key": "workoutExercise_id",
+                                    "value": 1,
+                                    "description": "The ID of the workoutExercise."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"difficulty\":\"moderate\",\"equipment_note\":\"b\",\"variation\":\"n\"}"
+                        },
+                        "description": "Rating the difficulty marks the exercise as done."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Remove an exercise",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id\/exercises\/:workoutExercise_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id\/exercises\/:workoutExercise_id",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                },
+                                {
+                                    "id": "workoutExercise_id",
+                                    "key": "workoutExercise_id",
+                                    "value": 1,
+                                    "description": "The ID of the workoutExercise."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Log a set",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id\/exercises\/:workoutExercise_id\/sets",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id\/exercises\/:workoutExercise_id\/sets",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                },
+                                {
+                                    "id": "workoutExercise_id",
+                                    "key": "workoutExercise_id",
+                                    "value": 1,
+                                    "description": "The ID of the workoutExercise."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"weight_kg\":1,\"reps\":2,\"is_warmup\":true,\"rest_seconds\":0}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Edit a set",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id\/exercises\/:workoutExercise_id\/sets\/:set_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id\/exercises\/:workoutExercise_id\/sets\/:set_id",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                },
+                                {
+                                    "id": "workoutExercise_id",
+                                    "key": "workoutExercise_id",
+                                    "value": 1,
+                                    "description": "The ID of the workoutExercise."
+                                },
+                                {
+                                    "id": "set_id",
+                                    "key": "set_id",
+                                    "value": 289,
+                                    "description": "The ID of the set."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"weight_kg\":1,\"reps\":2,\"is_warmup\":true,\"rest_seconds\":0}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a set",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/workouts\/:workout_id\/exercises\/:workoutExercise_id\/sets\/:set_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/workouts\/:workout_id\/exercises\/:workoutExercise_id\/sets\/:set_id",
+                            "variable": [
+                                {
+                                    "id": "workout_id",
+                                    "key": "workout_id",
+                                    "value": 49,
+                                    "description": "The ID of the workout."
+                                },
+                                {
+                                    "id": "workoutExercise_id",
+                                    "key": "workoutExercise_id",
+                                    "value": 1,
+                                    "description": "The ID of the workoutExercise."
+                                },
+                                {
+                                    "id": "set_id",
+                                    "key": "set_id",
+                                    "value": 289,
+                                    "description": "The ID of the set."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Routines",
+            "description": "\nSaved workout plans (usually imported from a video), and starting one.",
+            "item": [
+                {
+                    "name": "Saved routines",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/routines",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/routines"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Save a routine",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/routines",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/routines"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"source\":\"architecto\",\"source_url\":\"http:\\\/\\\/bailey.com\\\/\",\"source_author\":\"m\",\"notes\":\"i\",\"exercises\":[{\"exercise_id\":16,\"sets\":2,\"reps\":\"\",\"rest_seconds\":1,\"note\":\"m\"}]}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a routine",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/routines\/:routine_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/routines\/:routine_id",
+                            "variable": [
+                                {
+                                    "id": "routine_id",
+                                    "key": "routine_id",
+                                    "value": 16,
+                                    "description": "The ID of the routine."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Start a routine",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/routines\/:routine_id\/start",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/routines\/:routine_id\/start",
+                            "variable": [
+                                {
+                                    "id": "routine_id",
+                                    "key": "routine_id",
+                                    "value": 16,
+                                    "description": "The ID of the routine."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Starts a workout from the routine; its exercises become \"up next\" in the app."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Progress",
+            "description": "",
+            "item": [
+                {
+                    "name": "Calendar feed (iCal)",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/calendar\/feed\/:token.ics",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/calendar\/feed\/:token.ics",
+                            "variable": [
+                                {
+                                    "id": "token",
+                                    "key": "token",
+                                    "value": "LG4QbddZ1ySN2uuMQeICeDI7xc8ZgO7KvMWYPh34",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Weight history and trend",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/weigh-ins",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/weigh-ins"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Weigh-ins for the chart (with the trend line) and the numbers under it."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Sync weigh-ins from the phone",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/weigh-ins\/sync",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/weigh-ins\/sync"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"entries\":[{\"date\":\"2050-12-23\",\"value\":31}]}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Log a weigh-in",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/weigh-ins\/:date",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/weigh-ins\/:date",
+                            "variable": [
+                                {
+                                    "id": "date",
+                                    "key": "date",
+                                    "value": "4255-93-14",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"date\":\"2050-12-23\",\"weight_kg\":31}"
+                        },
+                        "description": "PUT \/weigh-ins\/{date}: one weight per day, so logging twice replaces it."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a weigh-in",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/weigh-ins\/:date",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/weigh-ins\/:date",
+                            "variable": [
+                                {
+                                    "id": "date",
+                                    "key": "date",
+                                    "value": "4255-93-14",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Steps history",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/steps",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/steps"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Every day in the range, oldest first. Days with no data have steps: null."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Sync steps from the phone",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/steps\/sync",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/steps\/sync"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"entries\":[{\"date\":\"2050-12-23\",\"value\":1}]}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Set the step goal",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/steps\/goal",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/steps\/goal"
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"daily_step_goal\":1001}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Log steps for a day",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/steps\/:date",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/steps\/:date",
+                            "variable": [
+                                {
+                                    "id": "date",
+                                    "key": "date",
+                                    "value": "4255-93-14",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"date\":\"2050-12-23\",\"steps\":1}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Milestones",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/milestones",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/milestones"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Open milestones first (oldest first), then the ones reached (newest first)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Create a milestone",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/milestones",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/milestones"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"type\":\"step_day\",\"exercise_id\":16,\"target\":39}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a milestone",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/milestones\/:milestone_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/milestones\/:milestone_id",
+                            "variable": [
+                                {
+                                    "id": "milestone_id",
+                                    "key": "milestone_id",
+                                    "value": 21,
+                                    "description": "The ID of the milestone."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "A month of activity",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/calendar",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/calendar"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"month\":\"2026-11\"}"
+                        },
+                        "description": "GET \/calendar?month=2026-11: everything that happened each day of the\nmonth, grouped by the user's local date. Days with nothing are left out."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Calendar subscription link",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/calendar\/link",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/calendar\/link"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The secret address the phone's calendar subscribes to. Calendar apps\ncan't send a login token, so the address itself is the key, like the\n\"secret address in iCal format\" Google Calendar gives out."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "New calendar link",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/calendar\/link\/reset",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/calendar\/link\/reset"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "A new address: the old one stops working at once (if it leaked, say)."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Food, body & lifestyle",
+            "description": "\nSupplements and diet changes, each with when it started and stopped.",
+            "item": [
+                {
+                    "name": "Food catalog",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/foods",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/foods"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"search\":\"b\",\"category\":\"ngzmiyvdljnikhwa\"}"
+                        },
+                        "description": "The catalog, plus the foods this user logged most recently, for one-tap re-logging."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "A day of food",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/food-log",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/food-log"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"date\":\"2026-11-29\"}"
+                        },
+                        "description": "GET \/food-log?date=2026-11-28 (default: today where the user is)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Log a food",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/food-log",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/food-log"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"date\":\"2050-12-23\",\"meal\":\"breakfast\",\"food_id\":16,\"servings\":1,\"name\":\"g\",\"kcal\":1,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Log a whole meal",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/food-log\/batch",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/food-log\/batch"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"date\":\"2050-12-23\",\"meal\":\"dinner\",\"items\":[{\"food_id\":16,\"servings\":1,\"name\":\"g\",\"kcal\":1,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}]}"
+                        },
+                        "description": "Several foods into one meal, all or nothing (a confirmed meal scan)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Edit a food entry",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/food-log\/:entry_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/food-log\/:entry_id",
+                            "variable": [
+                                {
+                                    "id": "entry_id",
+                                    "key": "entry_id",
+                                    "value": 17,
+                                    "description": "The ID of the entry."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"meal\":\"snack\",\"food_id\":16,\"servings\":1,\"name\":\"g\",\"kcal\":1,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0}"
+                        },
+                        "description": "Changing servings rescales the nutrition (unless new numbers were\nsent too); changing a number just changes that number."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a food entry",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/food-log\/:entry_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/food-log\/:entry_id",
+                            "variable": [
+                                {
+                                    "id": "entry_id",
+                                    "key": "entry_id",
+                                    "value": 17,
+                                    "description": "The ID of the entry."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Body photos",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/body-photos",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/body-photos"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Newest first, each with the weigh-in from that day (or the closest before it)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Upload a body photo",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/body-photos",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/body-photos"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "pose",
+                                    "value": "front",
+                                    "type": "text",
+                                    "description": ""
+                                },
+                                {
+                                    "key": "taken_on",
+                                    "value": "2026-11-29",
+                                    "type": "text",
+                                    "description": "Must be a valid date in the format <code>Y-m-d<\/code>."
+                                },
+                                {
+                                    "key": "photo",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "A body photo image",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/body-photos\/:photo_id\/image",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/body-photos\/:photo_id\/image",
+                            "variable": [
+                                {
+                                    "id": "photo_id",
+                                    "key": "photo_id",
+                                    "value": 16,
+                                    "description": "The ID of the photo."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "The image itself, decrypted, for its owner only."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a body photo",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/body-photos\/:photo_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/body-photos\/:photo_id",
+                            "variable": [
+                                {
+                                    "id": "photo_id",
+                                    "key": "photo_id",
+                                    "value": 16,
+                                    "description": "The ID of the photo."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Supplements and diet changes",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/lifestyle-changes",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/lifestyle-changes"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Add a supplement or diet change",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/lifestyle-changes",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/lifestyle-changes"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"kind\":\"diet\",\"name\":\"b\",\"dose\":\"n\",\"started_on\":\"2026-11-29\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update or stop a change",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/lifestyle-changes\/:change_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/lifestyle-changes\/:change_id",
+                            "variable": [
+                                {
+                                    "id": "change_id",
+                                    "key": "change_id",
+                                    "value": 13,
+                                    "description": "The ID of the change."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"name\":\"b\",\"dose\":\"n\",\"stopped_on\":\"2026-11-29\"}"
+                        },
+                        "description": "Mostly for stopping: {\"stopped_on\": \"2026-11-28\"}."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a change",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/lifestyle-changes\/:change_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/lifestyle-changes\/:change_id",
+                            "variable": [
+                                {
+                                    "id": "change_id",
+                                    "key": "change_id",
+                                    "value": 13,
+                                    "description": "The ID of the change."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "AI coach",
+            "description": "",
+            "item": [
+                {
+                    "name": "Today's plan",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coach\/plan\/today",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coach\/plan\/today"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Straight from the planner: no model involved."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Coach conversations",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coach\/conversations",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coach\/conversations"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "New conversation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coach\/conversations",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coach\/conversations"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "One conversation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coach\/conversations\/:conversation_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coach\/conversations\/:conversation_id",
+                            "variable": [
+                                {
+                                    "id": "conversation_id",
+                                    "key": "conversation_id",
+                                    "value": 7,
+                                    "description": "The ID of the conversation."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\"model\" lets the app say when it's the practice (fake) coach answering."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Ask the coach (streamed)",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coach\/conversations\/:conversation_id\/messages",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coach\/conversations\/:conversation_id\/messages",
+                            "variable": [
+                                {
+                                    "id": "conversation_id",
+                                    "key": "conversation_id",
+                                    "value": 7,
+                                    "description": "The ID of the conversation."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Sends a message and streams the reply as Server-Sent Events:\n  event: tool   {\"name\": \"get_exercise_progress\", \"label\": \"Looking at your Bench Press\"}\n  event: delta  {\"text\": \"Your bench \"}\n  event: done   {\"message_id\": 12, \"safety\": null}\nThe phone shows the words as they arrive instead of waiting for all of them."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete a conversation",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coach\/conversations\/:conversation_id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coach\/conversations\/:conversation_id",
+                            "variable": [
+                                {
+                                    "id": "conversation_id",
+                                    "key": "conversation_id",
+                                    "value": 7,
+                                    "description": "The ID of the conversation."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Weekly review",
+            "description": "",
+            "item": [
+                {
+                    "name": "Weekly review",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/weekly-review",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/weekly-review"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"week\":\"2026-11-29\",\"fresh\":true}"
+                        },
+                        "description": "GET \/weekly-review?week=2026-11-23 (any day in the week; default this week)."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Camera",
+            "description": "\nThe camera features. Scan photos are cleaned (EXIF stripped, shrunk),\nsent to the vision model, and then thrown away: nothing is stored.",
+            "item": [
+                {
+                    "name": "Scan a machine",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/scan\/equipment",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/scan\/equipment"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Scan a meal",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/scan\/meal",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/scan\/meal"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Machines the scanner knows",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/equipment",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/equipment"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Every machine the scanner knows, for \"pick it yourself\"."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "One machine",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/equipment\/:key",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/equipment\/:key",
+                            "variable": [
+                                {
+                                    "id": "key",
+                                    "key": "key",
+                                    "value": "lih",
+                                    "description": ""
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Workout import",
+            "description": "\nA shared video \u2192 a draft routine (not saved until the user says so).",
+            "item": [
+                {
+                    "name": "Import from a link",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/imports\/link",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/imports\/link"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"url\":\"http:\\\/\\\/www.bailey.biz\\\/quos-velit-et-fugiat-sunt-nihil-accusantium-harum.html\",\"caption\":\"i\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Import from a saved video",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/imports\/video",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/imports\/video"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "video",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": "A video saved to the phone (TikTok's own \"Save video\" button)."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Form check",
+            "description": "\nA video of the user's own set \u2192 technique feedback. Not stored anywhere.",
+            "item": [
+                {
+                    "name": "Check my form",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/form-checks",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/form-checks"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "multipart\/form-data"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "formdata",
+                            "formdata": [
+                                {
+                                    "key": "exercise_id",
+                                    "value": "16",
+                                    "type": "text",
+                                    "description": "Must match an existing stored value."
+                                },
+                                {
+                                    "key": "consent",
+                                    "value": "1",
+                                    "type": "text",
+                                    "description": "The app shows where the video goes and asks every time. Must be accepted."
+                                },
+                                {
+                                    "key": "video",
+                                    "src": [],
+                                    "type": "file"
+                                }
+                            ]
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Trainer",
+            "description": "\nThe member's side: find a trainer by code, connect, choose what to share, end it.",
+            "item": [
+                {
+                    "name": "My trainer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Look up a trainer code",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer\/lookup",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer\/lookup"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "\"Connect with Selam?\" before anything is saved."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Connect with a trainer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"code\":\"bngzmiyvdljnikhw\",\"sharing\":[false]}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Change what the trainer sees",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer\/sharing",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer\/sharing"
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"workouts\":true,\"weight\":false,\"food\":true}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "End coaching",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer"
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Ends it now: the trainer loses access to shared data straight away."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "My clients (trainers)",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/clients",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/clients"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "A client's shared numbers",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/clients\/:link_id\/progress",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/clients\/:link_id\/progress",
+                            "variable": [
+                                {
+                                    "id": "link_id",
+                                    "key": "link_id",
+                                    "value": 8,
+                                    "description": "The ID of the link."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "This week's numbers, computed in code, with only the parts the client\nswitched on. Supplements, diet changes and body photos are never here."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "New trainer code",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/trainer-code\/reset",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/trainer-code\/reset"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "A new code; clients already connected stay connected."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Where the WebSocket server is",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/realtime",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/realtime"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Chat messages",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coaching\/:link_id\/messages",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coaching\/:link_id\/messages",
+                            "variable": [
+                                {
+                                    "id": "link_id",
+                                    "key": "link_id",
+                                    "value": 8,
+                                    "description": "The ID of the link."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Newest page first; ?before={id} for the page above it. Oldest-first within a page."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Send a message",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coaching\/:link_id\/messages",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coaching\/:link_id\/messages",
+                            "variable": [
+                                {
+                                    "id": "link_id",
+                                    "key": "link_id",
+                                    "value": 8,
+                                    "description": "The ID of the link."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"body\":\"b\"}"
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Mark messages read",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/coaching\/:link_id\/read",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/coaching\/:link_id\/read",
+                            "variable": [
+                                {
+                                    "id": "link_id",
+                                    "key": "link_id",
+                                    "value": 8,
+                                    "description": "The ID of the link."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Marks the other side's messages up to an id as read, and tells them."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "System",
+            "description": "\nGET \/api\/health \u2014 is the API up, and can it reach what it depends on?",
+            "item": [
+                {
+                    "name": "Health check",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/health",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/health"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "key",
+                "type": "string"
+            }
+        ]
+    }
+}

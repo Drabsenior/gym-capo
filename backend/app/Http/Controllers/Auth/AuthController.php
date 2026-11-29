@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
+/** @group Auth */
 class AuthController extends Controller
 {
     /** Wrong PINs allowed per phone before it is locked. */
@@ -23,6 +24,11 @@ class AuthController extends Controller
 
     public const LOCKOUT_SECONDS = 15 * 60;
 
+    /**
+     * Sign up
+     *
+     * @unauthenticated
+     */
     public function register(RegisterRequest $request): JsonResponse
     {
         // validated() returns only the fields that have rules, so extra
@@ -45,6 +51,11 @@ class AuthController extends Controller
             ->setStatusCode(201);
     }
 
+    /**
+     * Log in
+     *
+     * @unauthenticated
+     */
     public function login(LoginRequest $request): UserResource
     {
         $data = $request->validated();
@@ -79,6 +90,7 @@ class AuthController extends Controller
         return $this->withToken($user, $data['device_name']);
     }
 
+    /** Log out (this device) */
     public function logout(Request $request): Response
     {
         // Revokes only this device's token; other devices stay signed in.

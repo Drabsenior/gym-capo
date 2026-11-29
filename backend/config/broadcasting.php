@@ -49,7 +49,8 @@ return [
             // address. No public host means "the host the API is on".
             'public' => [
                 'host' => env('REVERB_PUBLIC_HOST'),
-                'port' => (int) env('REVERB_PUBLIC_PORT', 8080),
+                // Follows a moved Reverb port (REVERB_FORWARD_PORT) unless set.
+                'port' => (int) env('REVERB_PUBLIC_PORT', env('REVERB_FORWARD_PORT', 8080)),
                 'scheme' => env('REVERB_PUBLIC_SCHEME', 'http'),
             ],
         ],

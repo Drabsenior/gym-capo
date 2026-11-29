@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Body\BodyPhotoController;
 use App\Http\Controllers\Body\FoodController;
@@ -51,6 +52,9 @@ Route::get('/calendar/feed/{token}.ics', [CalendarController::class, 'feed'])
 // timezone from the X-Timezone header, so "today" is the user's today.
 Route::middleware(['auth:sanctum', 'timezone'])->group(function () {
     Route::get('/me', MeController::class);
+    // Principle 3: a copy of everything, or nothing left at all.
+    Route::get('/me/export', [AccountController::class, 'export'])->middleware('throttle:5,60');
+    Route::delete('/me', [AccountController::class, 'destroy'])->middleware('throttle:5,1');
     Route::put('/me/profile', [ProfileController::class, 'update']);
 
     // Exercise library
