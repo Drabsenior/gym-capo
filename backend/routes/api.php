@@ -6,13 +6,17 @@ use App\Http\Controllers\Body\FoodController;
 use App\Http\Controllers\Body\LifestyleController;
 use App\Http\Controllers\Coach\CoachController;
 use App\Http\Controllers\ExerciseController;
+use App\Http\Controllers\FormCheck\FormCheckController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Import\ImportController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Progress\CalendarController;
 use App\Http\Controllers\Progress\MilestoneController;
 use App\Http\Controllers\Progress\StepsController;
 use App\Http\Controllers\Progress\WeighInController;
+use App\Http\Controllers\Review\WeeklyReviewController;
+use App\Http\Controllers\Routines\RoutineController;
 use App\Http\Controllers\Scan\ScanController;
 use App\Http\Controllers\Workouts\WorkoutController;
 use App\Http\Controllers\Workouts\WorkoutExerciseController;
@@ -121,11 +125,23 @@ Route::middleware(['auth:sanctum', 'timezone'])->group(function () {
     Route::patch('/lifestyle-changes/{change}', [LifestyleController::class, 'update']);
     Route::delete('/lifestyle-changes/{change}', [LifestyleController::class, 'destroy']);
 
+    // Weekly review: numbers from code, words from the AI (checked).
+    Route::get('/weekly-review', [WeeklyReviewController::class, 'show'])->middleware('throttle:coach');
+
     // Camera: photos go to the vision model and are then discarded.
     Route::middleware('throttle:vision')->group(function () {
         Route::post('/scan/equipment', [ScanController::class, 'equipment']);
         Route::post('/scan/meal', [ScanController::class, 'meal']);
+        Route::post('/imports/link', [ImportController::class, 'link']);
+        Route::post('/imports/video', [ImportController::class, 'video']);
+        Route::post('/form-checks', [FormCheckController::class, 'store']);
     });
+
+    // Saved routines (imported workouts), and starting one.
+    Route::get('/routines', [RoutineController::class, 'index']);
+    Route::post('/routines', [RoutineController::class, 'store']);
+    Route::delete('/routines/{routine}', [RoutineController::class, 'destroy']);
+    Route::post('/routines/{routine}/start', [RoutineController::class, 'start']);
     Route::get('/equipment', [ScanController::class, 'catalog']);
     Route::get('/equipment/{key}', [ScanController::class, 'show'])->where('key', '[a-z_]+');
 });

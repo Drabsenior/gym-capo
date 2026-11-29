@@ -3,6 +3,7 @@
 namespace App\Coach\Providers;
 
 use App\Coach\Model\Message;
+use App\Review\TemplateWriter;
 use Carbon\CarbonImmutable;
 
 /**
@@ -11,6 +12,8 @@ use Carbon\CarbonImmutable;
  */
 class FakeReplies
 {
+    public function __construct(private TemplateWriter $template) {}
+
     public function help(): string
     {
         return "I'm your coach 🏋️ (in practice mode until a real AI is plugged in). I can look at your lifts, your weight trend, your steps, your milestones and today's plan.\n\n"
@@ -45,6 +48,7 @@ class FakeReplies
                     'get_recent_workouts' => $this->recent($result->content),
                     'get_profile' => $this->profile($result->content),
                     'get_food_log' => $this->food($result->content),
+                    'get_weekly_review' => $this->template->write($result->content),
                     default => '',
                 };
         }
@@ -105,14 +109,14 @@ class FakeReplies
     private function weight(array $r): string
     {
         $s = $r['summary'];
-        if ($s['trend_kg'] === null) {
+        if ($s['seven_day_average_kg'] === null) {
             return 'No weigh-ins yet, so there\'s no trend to read. Step on the scale a few mornings this week and ask me again.';
         }
 
-        $out = 'Your trend weight is '.$this->n($s['trend_kg']).' kg, '.$this->direction($s['change_kg'], 'down', 'up')
+        $out = 'Your trend weight is '.$this->n($s['seven_day_average_kg']).' kg, '.$this->amount($s['since_start'])
             .' since you started at '.$this->n($s['start_kg']).' kg.';
-        if ($s['weekly_rate_kg'] !== null && $s['weekly_rate_kg'] != 0) {
-            $out .= ' Lately you\'re '.$this->direction($s['weekly_rate_kg'], 'losing', 'gaining').' a week.';
+        if ($s['weekly_rate'] !== null && $s['weekly_rate']['kg'] != 0) {
+            $out .= ' Lately you\'re '.$this->amount($s['weekly_rate']).' a week.';
         }
         $target = $s['target_kg'] === null ? null : $this->n($s['target_kg']);
 
@@ -123,8 +127,8 @@ class FakeReplies
                 .($s['projected_date'] ? ', around '.$this->date($s['projected_date'], true).' at this pace.' : '.'),
             'stalled' => 'That\'s basically flat. Plateaus are normal; give it two more weeks before changing anything. 🧘',
             'off_track' => "That's drifting away from {$target} kg. Worth a look at food and steps this week. 🧭",
-            default => $s['to_go_kg'] !== null
-                ? $this->n(abs($s['to_go_kg']))." kg to go to {$target} kg. A few more weigh-ins and I can tell you the pace."
+            default => is_array($s['to_goal'])
+                ? $this->n($s['to_goal']['kg'])." kg to go to {$target} kg. A few more weigh-ins and I can tell you the pace."
                 : 'A few more weigh-ins and I can tell you the pace.',
         };
     }
@@ -246,9 +250,10 @@ class FakeReplies
     }
 
     /** -3.3 → "down 3.3 kg", 1.2 → "up 1.2 kg". */
-    private function direction(float $v, string $less, string $more): string
+    /** {kg: 1.7, direction: "down"} → "down 1.7 kg" */
+    private function amount(array $a): string
     {
-        return ($v < 0 ? $less : $more).' '.$this->n(abs($v)).' kg';
+        return $a['direction'].' '.$this->n($a['kg']).' kg';
     }
 
     /** "2026-11-25" → "Wed 25 Nov" (or "9 January 2027" when it's a long way off). */

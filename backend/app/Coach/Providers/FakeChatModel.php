@@ -75,6 +75,11 @@ class FakeChatModel implements ChatModel
      */
     public function pickTools(string $text): array
     {
+        // "How was my week?" is one question with its own tool.
+        if (preg_match('/\b(my week|weekly|week (go|been|review)|how was (this|last) week|(this|last) week (go|been))\b/i', $text, $m)) {
+            return [['get_weekly_review', ['week' => stripos($text, 'last week') !== false ? 'last' : 'this']]];
+        }
+
         $calls = [];
         foreach (self::LIFTS as $pattern => $exercise) {
             if (preg_match($pattern, $text)) {

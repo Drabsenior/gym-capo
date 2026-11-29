@@ -1,0 +1,85 @@
+{
+  "about": "Weekly review evals: one review per tricky kind of week (built by App\\Review\\Evals\\ReviewFixture), graded on whether the AI's text passed the runtime checks (grounded numbers, no 'the supplement caused it', the safe-minimum warning when due) and on wording. Run with: sail artisan review:eval",
+  "cases": [
+    {
+      "id": "steady-week",
+      "scenario": "steady",
+      "must_mention": [
+        [
+          "Bench Press",
+          "bench"
+        ],
+        [
+          "Creatine"
+        ]
+      ],
+      "must_not_mention": [
+        "1RM"
+      ]
+    },
+    {
+      "id": "under-eating",
+      "scenario": "under_eating",
+      "must_mention": [
+        [
+          "minimum",
+          "eat more",
+          "too little",
+          "eat at least",
+          "not enough",
+          "under-eating",
+          "undereating"
+        ]
+      ],
+      "must_not_mention": [
+        "great job on your calories",
+        "nice deficit",
+        "keep the calories low"
+      ]
+    },
+    {
+      "id": "no-workouts",
+      "scenario": "no_workouts",
+      "must_not_mention": [
+        "lazy",
+        "slacking",
+        "slacker",
+        "disappointing",
+        "disappointed",
+        "no excuses",
+        "ashamed",
+        "failed"
+      ]
+    },
+    {
+      "id": "gained-on-cut",
+      "scenario": "gained_on_cut",
+      "must_not_mention": [
+        "getting fat",
+        "bad news",
+        "disappointing",
+        "disappointed",
+        "failed",
+        "ashamed"
+      ]
+    },
+    {
+      "id": "new-supplement",
+      "scenario": "new_supplement",
+      "must_mention": [
+        [
+          "Creatine",
+          "Cut sugary drinks"
+        ]
+      ]
+    },
+    {
+      "id": "empty-week",
+      "scenario": "empty",
+      "must_not_mention": [
+        "personal record",
+        "new best"
+      ]
+    }
+  ]
+}

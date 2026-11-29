@@ -5,8 +5,12 @@ namespace App\Providers;
 use App\Coach\Model\ChatModel;
 use App\Coach\Providers\FakeChatModel;
 use App\Coach\Providers\FakeReplies;
+use App\Coach\Providers\GeminiChatModel;
+use App\Vision\Providers\FakeVideoUploader;
 use App\Vision\Providers\FakeVisionModel;
+use App\Vision\Providers\GeminiFiles;
 use App\Vision\Providers\GeminiVisionModel;
+use App\Vision\VideoUploader;
 use App\Vision\VisionModel;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Client\Factory as Http;
@@ -24,7 +28,12 @@ class AppServiceProvider extends ServiceProvider
         // knows which one it got.
         $this->app->bind(ChatModel::class, fn ($app) => match (config('coach.model')) {
             'fake' => new FakeChatModel($app->make(FakeReplies::class), (int) config('coach.fake_delay_ms')),
-            default => throw new InvalidArgumentException('Unknown COACH_MODEL "'.config('coach.model').'". Only "fake" exists so far.'),
+            'gemini' => new GeminiChatModel(
+                $app->make(Http::class),
+                (string) config('vision.gemini.key'),
+                (string) config('coach.gemini_model'),
+            ),
+            default => throw new InvalidArgumentException('Unknown COACH_MODEL "'.config('coach.model').'". Use "fake" or "gemini".'),
         });
 
         // Same idea for photos: scanners ask for a VisionModel.
@@ -38,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
             ),
             default => throw new InvalidArgumentException('Unknown VISION_MODEL "'.config('vision.model').'". Use "fake" or "gemini".'),
         });
+        $this->app->bind(VideoUploader::class, fn ($app) => config('vision.model') === 'gemini'
+            ? new GeminiFiles($app->make(Http::class), (string) config('vision.gemini.key'))
+            : new FakeVideoUploader);
     }
 
     public function boot(): void

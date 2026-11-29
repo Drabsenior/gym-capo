@@ -47,7 +47,7 @@ final readonly class Message
     {
         return new self($role, array_map(fn (array $b) => match ($b['type']) {
             'text' => new TextBlock($b['text']),
-            'tool_use' => new ToolUseBlock($b['id'], $b['name'], $b['input']),
+            'tool_use' => new ToolUseBlock($b['id'], $b['name'], $b['input'], $b['meta'] ?? []),
             'tool_result' => new ToolResultBlock($b['tool_use_id'], $b['content'], $b['is_error'] ?? false),
             default => throw new InvalidArgumentException("Unknown block type {$b['type']}"),
         }, $blocks));

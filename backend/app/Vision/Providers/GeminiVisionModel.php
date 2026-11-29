@@ -41,14 +41,19 @@ class GeminiVisionModel implements VisionModel
         try {
             $response = $this->http
                 ->withHeaders(['x-goog-api-key' => $this->apiKey])
-                ->timeout($this->timeout)
+                // Video takes longer to watch than a photo to see.
+                ->timeout($request->files === [] ? $this->timeout : max($this->timeout, 120))
                 ->acceptJson()
                 ->post(sprintf(self::URL, $this->model), [
                     'systemInstruction' => ['parts' => [['text' => $request->system]]],
                     'contents' => [[
                         'role' => 'user',
                         'parts' => [
-                            ['inlineData' => ['mimeType' => 'image/jpeg', 'data' => base64_encode($request->jpeg)]],
+                            ...array_map(fn (array $f) => ['fileData' => array_filter([
+                                'mimeType' => $f['mime'] ?? null,
+                                'fileUri' => $f['uri'],
+                            ])], $request->files),
+                            ...($request->jpeg === '' ? [] : [['inlineData' => ['mimeType' => 'image/jpeg', 'data' => base64_encode($request->jpeg)]]]),
                             ['text' => $request->prompt],
                         ],
                     ]],

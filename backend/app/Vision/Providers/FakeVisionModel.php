@@ -22,6 +22,25 @@ class FakeVisionModel implements VisionModel
             'seen' => 'A cable machine with a wide bar overhead and a knee pad.',
             'alternatives' => ['seated_cable_row'],
         ],
+        'workout' => [
+            'is_workout' => true,
+            'title' => 'Quick leg day',
+            'exercises' => [
+                ['name' => 'Goblet squat', 'sets' => 3, 'reps' => '12', 'rest_seconds' => 60, 'amounts_given' => true, 'note' => ''],
+                ['name' => 'Walking lunges', 'sets' => 3, 'reps' => '10', 'rest_seconds' => 60, 'amounts_given' => false, 'note' => ''],
+                ['name' => 'Calf raises', 'sets' => 3, 'reps' => '15', 'rest_seconds' => 45, 'amounts_given' => true, 'note' => 'Pause at the top'],
+            ],
+            'notes' => '',
+        ],
+        'form' => [
+            'can_see_exercise' => true,
+            'matches_exercise' => true,
+            'reps_seen' => 5,
+            'summary' => 'Solid reps with steady control.',
+            'good' => ['Feet stay planted', 'Controlled lowering'],
+            'fixes' => [['cue' => 'Keep your chest up at the bottom', 'why' => 'It keeps the bar over your mid-foot.']],
+            'stop_signs' => [],
+        ],
         'meal' => [
             'is_food' => true,
             'confidence' => 'medium',

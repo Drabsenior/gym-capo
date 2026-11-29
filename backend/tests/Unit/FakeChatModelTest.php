@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Coach\Providers\FakeChatModel;
 use App\Coach\Providers\FakeReplies;
+use App\Review\TemplateWriter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -25,6 +26,6 @@ class FakeChatModelTest extends TestCase
     #[DataProvider('questions')]
     public function test_it_picks_tools_like_a_model_would(string $question, array $expected): void
     {
-        $this->assertSame($expected, (new FakeChatModel(new FakeReplies))->pickTools($question));
+        $this->assertSame($expected, (new FakeChatModel(new FakeReplies(new TemplateWriter)))->pickTools($question));
     }
 }

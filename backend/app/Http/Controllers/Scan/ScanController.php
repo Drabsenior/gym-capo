@@ -11,7 +11,6 @@ use App\Vision\VisionException;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
@@ -21,6 +20,8 @@ use RuntimeException;
  */
 class ScanController extends Controller
 {
+    use ScanFailures;
+
     public function __construct(private readonly ImagePrep $prep) {}
 
     public function equipment(Request $request, EquipmentScanner $scanner): JsonResponse
@@ -62,19 +63,5 @@ class ScanController extends Controller
         } catch (VisionException $e) {
             return $this->failure($e);
         }
-    }
-
-    private function failure(VisionException $e): JsonResponse
-    {
-        return match ($e->reason) {
-            'busy' => response()->json(['message' => $e->getMessage(), 'reason' => 'busy'], 429,
-                $e->retryAfter ? ['Retry-After' => (string) $e->retryAfter] : []),
-            'blocked' => response()->json(['message' => $e->getMessage(), 'reason' => 'blocked'], 422),
-            default => (function () use ($e) {
-                Log::warning('vision scan failed', ['error' => $e->getMessage()]);
-
-                return response()->json(['message' => "The AI couldn't read that one. Try again?", 'reason' => 'failed'], 502);
-            })(),
-        };
     }
 }

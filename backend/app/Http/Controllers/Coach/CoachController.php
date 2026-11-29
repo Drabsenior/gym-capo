@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Coach;
 use App\Coach\CoachAgent;
 use App\Coach\DailyPlanner;
 use App\Coach\Model\ChatModel;
+use App\Coach\Model\ModelUnavailable;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CoachTranscript;
 use App\Models\CoachConversation;
@@ -76,6 +77,8 @@ class CoachController extends Controller
                     'message_id' => $message->id,
                     'safety' => $message->safety_category?->value,
                 ]);
+            } catch (ModelUnavailable $e) {
+                yield new StreamedEvent('error', ['message' => $e->getMessage()]);
             } catch (Throwable $e) {
                 report($e);
                 yield new StreamedEvent('error', ['message' => 'The coach tripped over a dumbbell. Try again in a moment.']);

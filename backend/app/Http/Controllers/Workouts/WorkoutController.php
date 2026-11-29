@@ -94,8 +94,8 @@ class WorkoutController extends Controller
         return response()->noContent();
     }
 
-    private function full(Workout $workout): WorkoutResource
+    public static function full(Workout $workout): WorkoutResource
     {
-        return WorkoutResource::make($workout->load('workoutExercises.exercise', 'workoutExercises.sets'));
+        return WorkoutResource::make($workout->load('workoutExercises.exercise', 'workoutExercises.sets', 'routine.exercises.exercise'));
     }
 }

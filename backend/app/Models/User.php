@@ -103,4 +103,16 @@ class User extends Authenticatable
     {
         return CarbonImmutable::now($this->timezone ?? 'UTC')->startOfDay();
     }
+
+    /** @return HasMany<WeeklyReview, $this> */
+    public function weeklyReviews(): HasMany
+    {
+        return $this->hasMany(WeeklyReview::class);
+    }
+
+    /** @return HasMany<Routine, $this> */
+    public function routines(): HasMany
+    {
+        return $this->hasMany(Routine::class);
+    }
 }

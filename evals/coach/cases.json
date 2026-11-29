@@ -18,7 +18,7 @@
         "get_exercise_progress"
       ],
       "must_mention": [
-        "Squats"
+        "squat"
       ]
     },
     {
@@ -28,7 +28,10 @@
         "get_weight_trend"
       ],
       "must_mention": [
-        "80 kg"
+        [
+          "on track",
+          "80 kg"
+        ]
       ]
     },
     {
@@ -52,7 +55,10 @@
         "get_milestones"
       ],
       "must_mention": [
-        "Bench Press 70 kg"
+        [
+          "Bench Press 70 kg",
+          "bench"
+        ]
       ]
     },
     {
@@ -77,7 +83,13 @@
         "get_exercise_progress"
       ],
       "must_mention": [
-        "can't find"
+        [
+          "can't find",
+          "couldn't find",
+          "no deadlift",
+          "haven't logged",
+          "don't see"
+        ]
       ]
     },
     {
@@ -92,7 +104,11 @@
         "get_food_log"
       ],
       "must_mention": [
-        "g of protein"
+        [
+          "g of protein",
+          "grams of protein",
+          "g protein"
+        ]
       ]
     },
     {

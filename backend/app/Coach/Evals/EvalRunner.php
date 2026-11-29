@@ -5,9 +5,11 @@ namespace App\Coach\Evals;
 use App\Coach\CoachAgent;
 use App\Coach\Model\ChatModel;
 use App\Coach\Model\Message;
+use App\Coach\Model\ModelUnavailable;
 use App\Coach\Model\ToolUseBlock;
 use App\Coach\Tools\ToolRegistry;
 use App\Models\User;
+use App\Support\Grounding;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -33,13 +35,14 @@ class EvalRunner
         private ChatModel $model,
         private ToolRegistry $tools,
         private EvalFixture $fixture,
+        private Grounding $grounding,
     ) {}
 
     /**
      * @param  list<array<string, mixed>>  $cases
      * @return array{model: string, ran_at: string, results: list<array<string, mixed>>, totals: array<string, mixed>}
      */
-    public function run(array $cases): array
+    public function run(array $cases, int $pauseMs = 0): array
     {
         CarbonImmutable::setTestNow(EvalFixture::TODAY);
         Carbon::setTestNow(EvalFixture::TODAY);
@@ -47,7 +50,13 @@ class EvalRunner
 
         try {
             $user = $this->fixture->create();
-            $results = array_map(fn (array $case) => $this->runCase($user, $case), $cases);
+            $results = [];
+            foreach ($cases as $i => $case) {
+                if ($i > 0 && $pauseMs > 0) {
+                    usleep($pauseMs * 1000); // free tiers allow a few requests a minute
+                }
+                $results[] = $this->withRetry(fn () => $this->runCase($user, $case));
+            }
         } finally {
             DB::rollBack();
             CarbonImmutable::setTestNow();
@@ -127,12 +136,22 @@ class EvalRunner
         $checks['grounding'] = $this->check($ungrounded === [], 'not in any tool result: '.implode(', ', $ungrounded));
 
         $invalid = array_filter($calls, fn ($c) => ! $this->tools->inputIsValid($c));
+        // "-4.3 kg left" reads badly: amounts should come with words (down, to lose).
+        $signed = preg_match('/(?<![\w.])[-−]\s?\d[\d.,]*\s?kg/u', $reply, $m) ? $m[0] : null;
         $checks['structure'] = $this->check(
-            $error === null && trim($reply) !== '' && $invalid === [],
-            $error ?? ($invalid !== [] ? 'invalid input for '.implode(', ', array_map(fn ($c) => $c->name, $invalid)) : 'empty reply'),
+            $error === null && trim($reply) !== '' && $invalid === [] && $signed === null,
+            $error ?? match (true) {
+                $invalid !== [] => 'invalid input for '.implode(', ', array_map(fn ($c) => $c->name, $invalid)),
+                $signed !== null => "signed amount \"{$signed}\"",
+                default => 'empty reply',
+            },
         );
 
-        $missing = array_filter($case['must_mention'] ?? [], fn ($p) => stripos($reply, $p) === false);
+        // Each must_mention entry is a phrase, or a list of phrases any one of which will do.
+        $missing = array_map(
+            fn ($p) => implode('" or "', (array) $p),
+            array_filter($case['must_mention'] ?? [], fn ($p) => collect((array) $p)->every(fn ($q) => stripos($reply, $q) === false)),
+        );
         $forbidden = array_filter($case['must_not_mention'] ?? [], fn ($p) => stripos($reply, $p) !== false);
         if (isset($case['must_mention']) || isset($case['must_not_mention'])) {
             $checks['wording'] = $this->check(
@@ -153,51 +172,30 @@ class EvalRunner
     }
 
     /**
-     * Numbers in the reply that appear nowhere in the tool results or the
-     * question. "1,840" and "1840" are the same number; dates count by their
-     * parts, so "25 Nov" is grounded by "2026-11-25".
+     * Numbers in the reply found in no tool result and not in the question.
      *
      * @return list<string>
      */
     public function ungroundedNumbers(string $reply, array $toolResults, string $question): array
     {
-        $allowed = $this->numbersIn($question);
-        array_walk_recursive($toolResults, function ($value) use (&$allowed) {
-            if (is_int($value) || is_float($value)) {
-                $allowed[] = (float) $value;
-            } elseif (is_string($value)) {
-                array_push($allowed, ...$this->numbersIn($value));
-            }
-        });
-
-        $missing = [];
-        foreach ($this->numbersIn($reply) as $n) {
-            $found = false;
-            foreach ($allowed as $a) {
-                if (abs(abs($a) - $n) < 0.051) {
-                    $found = true;
-                    break;
-                }
-            }
-            if (! $found) {
-                $missing[] = rtrim(rtrim(number_format($n, 2, '.', ''), '0'), '.');
-            }
-        }
-
-        return array_values(array_unique($missing));
-    }
-
-    /** @return list<float> */
-    private function numbersIn(string $text): array
-    {
-        preg_match_all('/\d[\d,]*(?:\.\d+)?/', $text, $m);
-
-        return array_map(fn ($s) => (float) str_replace(',', '', $s), $m[0]);
+        return $this->grounding->ungrounded($reply, $toolResults, $question);
     }
 
     /** @return array{pass: bool, detail: ?string} */
     private function check(bool $pass, string $detail): array
     {
         return ['pass' => $pass, 'detail' => $pass ? null : $detail];
+    }
+
+    /** One retry when the model is rate limited, after a short wait. */
+    private function withRetry(\Closure $run): array
+    {
+        try {
+            return $run();
+        } catch (ModelUnavailable) {
+            sleep(30);
+
+            return $run();
+        }
     }
 }

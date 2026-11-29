@@ -6,6 +6,7 @@ use App\Models\Exercise;
 use App\Models\User;
 use App\Models\WorkoutExercise;
 use App\Models\WorkoutSet;
+use App\Services\OneRepMax;
 use App\Services\ProgressionAdvisor;
 use Illuminate\Support\Collection;
 
@@ -105,18 +106,9 @@ class GetExerciseProgress implements CoachTool
         ];
     }
 
-    /**
-     * Epley's formula: weight × (1 + reps / 30), to the nearest 0.5 kg. A
-     * single rep is the max itself.
-     */
     public function estimatedMax(float $weight, int $reps): float
     {
-        if ($weight <= 0) {
-            return 0.0;
-        }
-        $max = $reps <= 1 ? $weight : $weight * (1 + $reps / 30);
-
-        return round($max * 2) / 2;
+        return OneRepMax::estimate($weight, $reps);
     }
 
     /** "bench" → the user's own Bench Press, before any other bench in the library. */

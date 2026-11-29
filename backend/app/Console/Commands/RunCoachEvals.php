@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
-#[Signature('coach:eval {--only= : Run one case by id} {--out= : Folder for the report (default: the evals folder)} {--strict : Exit with an error if any case fails}')]
+#[Signature('coach:eval {--only= : Run one case by id} {--out= : Folder for the report (default: the evals folder)} {--strict : Exit with an error if any case fails} {--pause= : Milliseconds between questions (default 10000 for a real model, 0 for the fake)}')]
 #[Description('Ask the coach every eval question and write a report')]
 class RunCoachEvals extends Command
 {
@@ -21,7 +21,8 @@ class RunCoachEvals extends Command
             $cases = array_values(array_filter($cases, fn ($c) => $c['id'] === $only));
         }
 
-        $report = $runner->run($cases);
+        $pause = $this->option('pause') ?? (config('coach.model') === 'fake' ? 0 : 10000);
+        $report = $runner->run($cases, (int) $pause);
 
         $this->table(
             ['Case', 'Result', 'Tools', 'Why it failed'],
@@ -43,8 +44,11 @@ class RunCoachEvals extends Command
         File::ensureDirectoryExists($out);
         $stamp = now()->format('Ymd-His');
         File::put("{$out}/{$report['model']}-{$stamp}.json", json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
-        File::put("{$out}/latest-{$report['model']}.md", $this->markdown($report));
-        $this->line("Report: {$out}/latest-{$report['model']}.md");
+        // A single case is a quick check; it doesn't replace the full report.
+        if (! $this->option('only')) {
+            File::put("{$out}/latest-{$report['model']}.md", $this->markdown($report));
+            $this->line("Report: {$out}/latest-{$report['model']}.md");
+        }
 
         return $this->option('strict') && $totals['passed'] < $totals['cases'] ? self::FAILURE : self::SUCCESS;
     }

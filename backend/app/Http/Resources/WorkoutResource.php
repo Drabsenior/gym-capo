@@ -18,6 +18,12 @@ class WorkoutResource extends JsonResource
             'finished_at' => $this->finished_at,
             'summary' => $this->summary(),
             'exercises' => WorkoutExerciseResource::collection($this->whenLoaded('workoutExercises')),
+            // The plan it was started from: the app offers these as "up next".
+            'routine' => $this->when($this->routine_id !== null, fn () => [
+                'id' => $this->routine->id,
+                'name' => $this->routine->name,
+                'exercises' => $this->routine->exercises->map->present()->all(),
+            ]),
         ];
     }
 }

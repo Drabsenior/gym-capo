@@ -60,7 +60,7 @@ class CoachToolsTest extends TestCase
 
         $this->assertSame([
             'get_profile', 'get_recent_workouts', 'get_exercise_progress', 'get_weight_trend',
-            'get_steps_summary', 'get_milestones', 'get_todays_plan', 'get_food_log',
+            'get_steps_summary', 'get_milestones', 'get_todays_plan', 'get_food_log', 'get_weekly_review',
         ], $names);
     }
 }

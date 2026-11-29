@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
-#[Fillable(['name', 'started_at', 'finished_at'])]
+#[Fillable(['name', 'routine_id', 'started_at', 'finished_at'])]
 class Workout extends Model
 {
     /** @use HasFactory<WorkoutFactory> */
@@ -29,6 +29,12 @@ class Workout extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** The routine it was started from, if any. @return BelongsTo<Routine, $this> */
+    public function routine(): BelongsTo
+    {
+        return $this->belongsTo(Routine::class);
     }
 
     /** @return HasMany<WorkoutExercise, $this> */

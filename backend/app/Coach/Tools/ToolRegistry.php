@@ -24,6 +24,7 @@ class ToolRegistry
         GetMilestones $milestones,
         GetTodaysPlan $plan,
         GetFoodLog $food,
+        GetWeeklyReview $week,
     ) {
         foreach (func_get_args() as $tool) {
             $this->tools[$tool->name()] = $tool;
